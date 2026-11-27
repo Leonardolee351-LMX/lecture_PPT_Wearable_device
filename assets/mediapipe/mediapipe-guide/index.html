@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="index.title">TouchDesigner MediaPipe · Face / Hand / Body</title>
+  <link rel="stylesheet" href="site.css" />
+  <script>
+    try { var l = localStorage.getItem("mptd-lang"); if (l === "zh" || l === "ko") document.documentElement.classList.add("i18n-wait"); } catch (e) {}
+  </script>
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">Zonan Edu · MediaPipe TD</a>
+    <nav>
+      <a class="here" href="index.html" data-i18n="nav.overview">Overview</a>
+      <a href="setup.html" data-i18n="nav.setup">Wiring</a>
+      <a href="hand-01.html" data-i18n="nav.hand">Hand</a>
+      <a href="face.html" data-i18n="nav.face">Face</a>
+      <a href="pose.html" data-i18n="nav.pose">Body</a>
+      <a href="segment.html" data-i18n="nav.segment">Segment</a>
+      <a href="object.html" data-i18n="nav.object">Detect</a>
+    </nav>
+  </header>
+  <div class="wrap">
+    <div class="kicker" data-i18n="index.kicker">Day 5 handbook · torinmb/mediapipe-touchdesigner</div>
+    <h1 data-i18n="index.h1">Face, hand, and body are three channels, not one effect.</h1>
+    <p class="lead" data-i18n="index.lead">
+      The plugin sends the camera into MediaPipe and returns CHOP / SOP / TOP. Class default is the hand. Face is masks and expression; body is skeleton tracking. Segmentation and object detection are two extra paths: cutouts, background swaps, and naming things on the table. Turn on only the model you need, or the fan spins before the picture stalls.
+    </p>
+
+    <div class="grid3">
+      <a class="card" href="hand-01.html">
+        <div class="tag" style="color:var(--hand)" data-i18n="index.hand.tag">HAND · 21 points</div>
+        <h3 data-i18n="index.hand.h">Hand (main control)</h3>
+        <p data-i18n="index.hand.p">21 joints, 8 classified gestures, pinch and point distance. Finish the assignment on this path first.</p>
+        <ul>
+          <li data-i18n="index.hand.li1">Fingertip as a mouse</li>
+          <li data-i18n="index.hand.li2">Pinch to burst particles</li>
+          <li data-i18n="index.hand.li3">Prayer hands: build it from distance yourself</li>
+        </ul>
+      </a>
+      <a class="card" href="face.html">
+        <div class="tag" style="color:var(--face)" data-i18n="index.face.tag">FACE · 478 points</div>
+        <h3 data-i18n="index.face.h">Face (mask / swap / expression)</h3>
+        <p data-i18n="index.face.p">Mesh points stick a mask on. For expression, use eye and mouth blendshapes: blink, gaze, jaw open, pucker.</p>
+        <ul>
+          <li data-i18n="index.face.li1">Detect faces: purple box + white mesh</li>
+          <li data-i18n="index.face.li2">SOP face mask (embedded YouTube / Bilibili)</li>
+          <li data-i18n="index.face.li3">Drive the picture with jaw and blink</li>
+        </ul>
+      </a>
+      <a class="card" href="pose.html">
+        <div class="tag" style="color:var(--pose)" data-i18n="index.pose.tag">POSE · 33 points</div>
+        <h3 data-i18n="index.pose.h">Body (skeleton tracking)</h3>
+        <p data-i18n="index.pose.p">33 joints, each with x y z. Select left_wrist:*, not only :x.</p>
+        <ul>
+          <li data-i18n="index.pose.li1">Wrist as a full-body mouse; wrist distance as “open”</li>
+          <li data-i18n="index.pose.li2">Shoulders and hips for facing and squat</li>
+          <li data-i18n="index.pose.li3">visibility when the person leaves frame</li>
+        </ul>
+      </a>
+    </div>
+
+    <h2 data-i18n="index.h2extra">Two more paths, if you want the picture to bloom</h2>
+    <div class="grid2">
+      <a class="card" href="segment.html">
+        <div class="tag" style="color:var(--seg)">IMAGE SEGMENTATION</div>
+        <h3 data-i18n="index.seg.h">Segmentation · a cutout is a mask image, not a key</h3>
+        <p data-i18n="index.seg.p">Person/background, hair, skin, clothes, each on its own channel. Swap the background, effect only the hair, or use the body as a curtain.</p>
+      </a>
+      <a class="card" href="object.html">
+        <div class="tag" style="color:var(--obj)">OBJECT DETECT</div>
+        <h3 data-i18n="index.obj.h">Detection · see “phone”, then open the scene</h3>
+        <p data-i18n="index.obj.p">Box + class + score. A lighter “is anyone here?” than Pose. Bottles, cups, and keyboards can be props.</p>
+      </a>
+    </div>
+
+    <h2 data-i18n="index.h2wire">Five-minute wiring (shared by every unit)</h2>
+    <div class="panel">
+      <ol class="steps">
+        <li data-i18n-html="index.s1">Download the latest <span class="code">release.zip</span> of <span class="code">torinmb/mediapipe-touchdesigner</span> from GitHub and open the included <span class="code">MediaPipe TouchDesigner.toe</span>.</li>
+        <li data-i18n-html="index.s2">Pick a camera on <span class="code">MediaPipe.tox</span>. If the screen is black, press Reset, then stop the firewall from blocking the local WebSocket.</li>
+        <li data-i18n="index.s3">Turn off models you are not using. Hands only: enable Hand. Same for face, body, and segmentation. Turn Show overlays off when compositing, or the green dots burn into the picture.</li>
+        <li data-i18n-html="index.s4">Connect the matching DAT output to <span class="code">hand_tracking.tox</span> / <span class="code">face_tracking.tox</span> / <span class="code">pose_tracking.tox</span> / <span class="code">image_segmentation.tox</span> / <span class="code">object_tracking.tox</span>.</li>
+        <li data-i18n="index.s5">Coordinates: MediaPipe is 0–1 (origin at bottom left). A TOP center is 0, roughly −0.5 to 0.5. Map with a Math CHOP Range, then Filter about 0.2 s to settle the jitter.</li>
+      </ol>
+      <p class="note" data-i18n-html="index.note">Step-by-step wiring and troubleshooting: <a href="setup.html">Wiring</a>. Intro video: <a href="https://www.youtube.com/watch?v=Cx4Ellaj6kk">Torin Face, Hand, Pose Tracking</a>.</p>
+    </div>
+
+    <h2 data-i18n="index.h2hand">Hand unit (three diagrams already built)</h2>
+    <div class="grid3">
+      <a class="card" href="hand-01.html"><div class="tag" style="color:var(--hand)">01</div><h3 data-i18n="index.c1h">21 points = 21 channel groups</h3><p data-i18n="index.c1p">Channel names match the joints one to one.</p></a>
+      <a class="card" href="hand-02.html"><div class="tag" style="color:var(--hand)">02</div><h3 data-i18n="index.c2h">8 built-in gestures</h3><p data-i18n="index.c2p">A classifier, confidence 0–1. Prayer hands is not in the list.</p></a>
+      <a class="card" href="hand-03.html"><div class="tag" style="color:var(--hand)">03</div><h3 data-i18n="index.c3h">Point-distance sensors</h3><p data-i18n="index.c3p">Distance between two points as a switch. Pinch, prayer, wave.</p></a>
+    </div>
+
+    <p class="foot" data-i18n="index.foot">Plugin: github.com/torinmb/mediapipe-touchdesigner · Operator reference LucieMrc/MediaPipe_TD_EN · Model docs developers.google.com/mediapipe. Enter class files from index.html on this page so Chinese filenames are not required.</p>
+    <nav class="pager">
+      <span class="mute" data-i18n="nav.start">Start of the handbook</span>
+      <div class="map">
+        <a class="here" href="index.html" data-i18n="nav.overview">Overview</a>
+        <a href="setup.html" data-i18n="nav.setup">Wiring</a>
+        <a href="hand-01.html" data-i18n="nav.hand">Hand</a>
+        <a href="face.html" data-i18n="nav.face">Face</a>
+        <a href="pose.html" data-i18n="nav.pose">Body</a>
+        <a href="segment.html" data-i18n="nav.segment">Segment</a>
+        <a href="object.html" data-i18n="nav.object">Detect</a>
+      </div>
+      <a class="go" href="setup.html" data-i18n="index.next">Wiring →</a>
+    </nav>
+  </div>
+</body>
+</html>

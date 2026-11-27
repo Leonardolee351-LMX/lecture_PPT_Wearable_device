@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#171b16"/>
+<title>Health by Design · 共创便利贴</title>
+<style>
+:root{
+  --paper:#f2f1e7; --ink:#171b16; --muted:#6d7669; --hairline:#d3d8c8;
+  --dark:#171b16; --acid:#d8fa57; --jade:#c7e5cc; --sky:#cfe3f2; --rose:#f3d8d2;
+  --surface:#e7eadd; --radius:2px; --font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 90% -5%,rgba(216,250,87,.28),transparent 65%),
+    linear-gradient(var(--hairline) 1px,transparent 1px),
+    linear-gradient(90deg,var(--hairline) 1px,transparent 1px);
+  background-size:auto,28px 28px,28px 28px;
+  background-color:var(--paper);
+}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 46px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:3px solid var(--ink);padding-bottom:14px}
+.brand{font-size:11px;letter-spacing:.18em;font-weight:800}
+.brand i{display:inline-block;width:22px;height:10px;margin-right:8px;background:repeating-linear-gradient(115deg,var(--ink) 0 2px,transparent 2px 5px)}
+.live{font-size:11px;letter-spacing:.12em;font-weight:800;color:#43533d}
+.live b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4caf50;margin-right:6px;vertical-align:middle}
+h1{font-size:clamp(26px,6vw,42px);line-height:1.12;letter-spacing:-.02em;margin:22px 0 6px}
+.sub{font-size:14px;color:var(--muted);margin:0 0 20px;line-height:1.6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.tabs button{font:inherit;font-size:13px;font-weight:750;letter-spacing:.04em;padding:10px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:var(--radius)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.card{background:var(--surface);border:1px solid var(--hairline);border-top:3px solid var(--ink);padding:16px;border-radius:var(--radius)}
+.label{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font:inherit;font-size:13px;font-weight:700;padding:9px 12px;border:1px solid var(--hairline);background:var(--paper);color:var(--ink);cursor:pointer;border-radius:var(--radius)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.color{width:34px;height:34px;padding:0;border:2px solid transparent}
+.chip.color[aria-pressed="true"]{border-color:var(--ink);transform:translateY(-1px)}
+textarea{width:100%;min-height:92px;resize:vertical;font:inherit;font-size:17px;line-height:1.5;padding:12px;border:1px solid var(--hairline);background:var(--paper);color:var(--ink);border-radius:var(--radius)}
+textarea:focus,button:focus-visible{outline:3px solid #7aa12b;outline-offset:2px}
+.compose-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+.count{font-size:12px;color:var(--muted)}
+.post{font:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;padding:12px 22px;border:0;background:var(--acid);color:var(--ink);cursor:pointer;border-radius:var(--radius)}
+.post:active{transform:translateY(1px)}
+.status{font-size:12px;color:var(--muted);margin:12px 0 0;min-height:18px}
+.status.err{color:#a4362c;font-weight:700}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.lane{background:rgba(255,255,255,.42);border:1px solid var(--hairline);border-top:3px solid var(--ink);padding:12px;min-height:240px}
+.lane h2{font-size:15px;margin:0 0 3px;letter-spacing:.02em}
+.lane p{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45}
+.note{font-size:15px;line-height:1.5;padding:12px;margin:0 0 10px;word-break:break-word;box-shadow:0 1px 0 rgba(0,0,0,.12);border:1px solid rgba(0,0,0,.12);border-radius:var(--radius);animation:pop 260ms ease-out both}
+.note time{display:block;margin-top:8px;font-size:10px;letter-spacing:.08em;color:#4a5247;opacity:.8}
+.empty{font-size:12px;color:var(--muted);border:1px dashed var(--hairline);padding:14px;text-align:center}
+footer{margin-top:26px;border-top:1px solid var(--hairline);padding-top:12px;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) rotate(-1deg)}to{opacity:1;transform:none}}
+@media(max-width:720px){
+  .wrap{padding:16px 14px 36px}
+  .wall{grid-template-columns:1fr;gap:12px}
+  .lane{min-height:120px}
+  .card{padding:14px}
+  textarea{min-height:82px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i></i>HEALTH BY DESIGN / LIVE BOARD</div>
+    <div class="live"><b></b>实时同步</div>
+  </header>
+
+  <h1 id="boardTitle">三组共创白板。</h1>
+  <p class="sub" id="boardSub">选一个分区，写下关键词，贴上来即可。教室投屏会自动刷新。</p>
+
+  <div class="tabs" role="tablist" aria-label="选择白板">
+    <button type="button" data-board="sensor" role="tab" aria-selected="true">01 / 身体 · 信号</button>
+    <button type="button" data-board="game" role="tab" aria-selected="false">02 / 游戏机制</button>
+  </div>
+
+  <section class="card" aria-label="制作便利贴">
+    <p class="label">01 / 制作便利贴 · POST IT</p>
+    <div class="chips" id="laneChips"></div>
+    <label class="label" for="noteText">内容 / KEYWORDS</label>
+    <textarea id="noteText" maxlength="140" placeholder="写下身体行为 / 信号 / Sensor / Actuator 的组合"></textarea>
+    <div class="chips" style="margin-top:12px" id="colorChips" aria-label="便利贴颜色"></div>
+    <div class="compose-foot">
+      <span class="count"><span id="charCount">0</span> / 140 字</span>
+      <button class="post" id="postBtn" type="button">贴上来 →</button>
+    </div>
+    <p class="status" id="status" role="status">正在连接共创墙…</p>
+  </section>
+
+  <section class="wall" id="wall" aria-label="共创墙"></section>
+
+  <footer>ART × TECHNOLOGY / HEALTHCARE INTELLIGENCE · 课堂共创便利贴</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="vendor/workbuddy-cloud.global.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var publicConfig = {
+    endpoint: 'https://health-sticky-wall.app.workbuddy.host',
+    oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+    publishableKey: 'wbpk_WTtMOoRN7BGMkhd2IUjdjP_xrRw0VQhUSPqMs6WXYpeABe2LJXOHIGl'
+  };
+
+  if (!window.WorkBuddyCloud) {
+    document.getElementById('status').textContent = '组件加载失败：请检查网络后重新打开。';
+    return;
+  }
+
+  var cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
+    endpoint: publicConfig.endpoint,
+    oauthRelayBaseUrl: publicConfig.oauthRelayBaseUrl,
+    publishableKey: publicConfig.publishableKey
+  });
+
+  var BOARDS = {
+    sensor: {
+      title: '三组共创白板。',
+      sub: '选一个分区，写下关键词，贴上来即可。教室投屏会自动刷新。',
+      placeholder: '写下身体行为 / 信号 / Sensor / Actuator 的组合',
+      lanes: [
+        {key:'head', label:'HEAD · 头', hint:'头部动作 / 可测信号 / 反馈方式'},
+        {key:'hand', label:'HAND · 手', hint:'手部动作 / 可测信号 / 反馈方式'},
+        {key:'body', label:'BODY · 身', hint:'躯干姿态 / 可测信号 / 反馈方式'}
+      ]
+    },
+    game: {
+      title: '把游戏机制贴上来。',
+      sub: '写下游戏里的机制关键词，教室投屏会自动刷新，教师现场合并相似机制。',
+      placeholder: '写下游戏名称、你做了什么、它给了你什么反馈',
+      lanes: [
+        {key:'what', label:'WHAT · 游戏与行为', hint:'什么游戏 / 我做了什么'},
+        {key:'why', label:'WHY · 机制与动机', hint:'它给我什么反馈 / 为什么想继续'},
+        {key:'where', label:'WHERE ELSE · 迁移设想', hint:'能否用到健康场景'}
+      ]
+    }
+  };
+
+  var COLORS = [
+    {key:'acid', value:'#d8fa57', name:'荧光绿'},
+    {key:'jade', value:'#c7e5cc', name:'玉绿'},
+    {key:'sky', value:'#cfe3f2', name:'浅蓝'},
+    {key:'rose', value:'#f3d8d2', name:'浅粉'}
+  ];
+
+  var params = new URLSearchParams(location.search);
+  var board = BOARDS[params.get('board')] ? params.get('board') : 'sensor';
+  var lane = BOARDS[board].lanes[0].key;
+  var color = COLORS[0].key;
+  var loading = false;
+  var statusEl = document.getElementById('status');
+  var textEl = document.getElementById('noteText');
+  var wallEl = document.getElementById('wall');
+
+  function setStatus(text, isError){
+    statusEl.textContent = text;
+    statusEl.className = isError ? 'status err' : 'status';
+  }
+
+  function renderChips(){
+    var cfg = BOARDS[board];
+    document.getElementById('boardTitle').textContent = cfg.title;
+    document.getElementById('boardSub').textContent = cfg.sub;
+    textEl.placeholder = cfg.placeholder;
+
+    var laneBox = document.getElementById('laneChips');
+    laneBox.textContent = '';
+    cfg.lanes.forEach(function(l){
+      if (l.key === lane) lane = l.key;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = l.label;
+      b.setAttribute('aria-pressed', String(l.key === lane));
+      b.addEventListener('click', function(){
+        lane = l.key;
+        renderChips();
+      });
+      laneBox.appendChild(b);
+    });
+    if (!cfg.lanes.some(function(l){return l.key === lane;})) lane = cfg.lanes[0].key;
+
+    var colorBox = document.getElementById('colorChips');
+    colorBox.textContent = '';
+    COLORS.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip color';
+      b.style.background = c.value;
+      b.title = c.name;
+      b.setAttribute('aria-label', c.name);
+      b.setAttribute('aria-pressed', String(c.key === color));
+      b.addEventListener('click', function(){ color = c.key; renderChips(); });
+      colorBox.appendChild(b);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(b){
+      b.setAttribute('aria-selected', String(b.getAttribute('data-board') === board));
+    });
+  }
+
+  function timeOf(value){
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  function renderWall(rows){
+    var cfg = BOARDS[board];
+    wallEl.textContent = '';
+    cfg.lanes.forEach(function(l){
+      var box = document.createElement('div');
+      box.className = 'lane';
+      var h = document.createElement('h2');
+      h.textContent = l.label;
+      var hint = document.createElement('p');
+      hint.textContent = l.hint;
+      box.appendChild(h);
+      box.appendChild(hint);
+
+      var notes = rows.filter(function(r){ return r.lane === l.key; });
+      if (!notes.length) {
+        var empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '还没有便利贴，等你贴上第一张。';
+        box.appendChild(empty);
+      }
+      notes.forEach(function(r){
+        var n = document.createElement('div');
+        n.className = 'note';
+        var c = COLORS.filter(function(x){return x.key === r.color;})[0] || COLORS[0];
+        n.style.background = c.value;
+        n.textContent = r.body;
+        var t = document.createElement('time');
+        t.textContent = timeOf(r.created_at);
+        n.appendChild(t);
+        box.appendChild(n);
+      });
+      wallEl.appendChild(box);
+    });
+  }
+
+  function load(){
+    if (loading) return;
+    loading = true;
+    cloud.database.from('notes')
+      .select('id,board,lane,body,color,created_at')
+      .eq('board', board)
+      .order('created_at', {ascending:true})
+      .limit(300)
+      .then(function(res){
+        loading = false;
+        if (res.error) throw res.error;
+        renderWall(Array.isArray(res.data) ? res.data : []);
+        setStatus('已连接 · 每 3 秒自动刷新 · 当前 ' + (res.data ? res.data.length : 0) + ' 张');
+      })
+      .catch(function(err){
+        loading = false;
+        setStatus('连接失败：' + ((err && err.message) || '请检查网络后重试'), true);
+      });
+  }
+
+  function post(){
+    var body = textEl.value.trim();
+    if (!body) { setStatus('先写点内容再贴上。', true); return; }
+    var btn = document.getElementById('postBtn');
+    btn.disabled = true;
+    cloud.database.from('notes')
+      .insert({board:board, lane:lane, body:body, color:color})
+      .select()
+      .then(function(res){
+        btn.disabled = false;
+        if (res.error) throw res.error;
+        textEl.value = '';
+        document.getElementById('charCount').textContent = '0';
+        setStatus('已贴上，正在同步到投屏…');
+        load();
+      })
+      .catch(function(err){
+        btn.disabled = false;
+        setStatus('张贴失败：' + ((err && err.message) || '请检查网络后重试'), true);
+      });
+  }
+
+  textEl.addEventListener('input', function(){
+    document.getElementById('charCount').textContent = String(textEl.value.length);
+  });
+  document.getElementById('postBtn').addEventListener('click', post);
+  textEl.addEventListener('keydown', function(e){
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); post(); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(b){
+    b.addEventListener('click', function(){
+      board = b.getAttribute('data-board');
+      lane = BOARDS[board].lanes[0].key;
+      var url = new URL(location.href);
+      url.searchParams.set('board', board);
+      history.replaceState(null, '', url.toString());
+      renderChips();
+      setStatus('正在切换共创墙…');
+      load();
+    });
+  });
+
+  renderChips();
+  load();
+  setInterval(load, 3000);
+})();
+</script>
+</body>
+</html>

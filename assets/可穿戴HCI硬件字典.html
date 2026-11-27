@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人体接口 · 可穿戴 HCI 硬件字典</title>
+<meta name="description" content="面向本科高年级的可穿戴人机交互教学演示：传感器、执行器、人体数据映射与浏览器实时调用。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#060911;color:#dfe8f5;line-height:1.7;
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+::selection{background:rgba(79,240,192,.28);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none}
+.bg{position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(900px 520px at 80% -10%,rgba(79,240,192,.10),transparent 62%),
+  radial-gradient(760px 460px at 8% 4%,rgba(167,139,250,.11),transparent 64%),
+  linear-gradient(180deg,#060911,#080d19 42%,#060911);}
+.bg::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(140,170,210,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,210,.05) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:18px;
+  padding:12px 26px;background:rgba(6,9,17,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(148,178,220,.12)}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand-mark{width:30px;height:30px;border-radius:9px;border:1px solid rgba(79,240,192,.45);
+  display:grid;place-items:center;background:linear-gradient(160deg,rgba(79,240,192,.16),rgba(79,240,192,.02))}
+.brand-mark svg{width:16px;height:16px}
+.brand-tx strong{display:block;font-size:13px;letter-spacing:.04em;line-height:1.25}
+.brand-tx span{display:block;font-size:10px;color:#5f718f;letter-spacing:.14em}
+.navlinks{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto;justify-content:flex-end}
+.navlinks::-webkit-scrollbar{display:none}
+.navlink{padding:7px 12px;border-radius:8px;font-size:12.5px;color:#93a3bd;white-space:nowrap;transition:.2s;border:1px solid transparent}
+.navlink:hover{color:#dfe8f5;background:rgba(148,178,220,.07)}
+.navlink.active{color:#4ff0c0;background:rgba(79,240,192,.08);border-color:rgba(79,240,192,.22)}
+.navchip{flex:none;font-size:10.5px;letter-spacing:.1em;color:#4ff0c0;border:1px solid rgba(79,240,192,.3);
+  padding:5px 10px;border-radius:100px;background:rgba(79,240,192,.06);white-space:nowrap}
+@media (max-width:760px){
+  .nav{padding:10px 12px;gap:8px}
+  .brand-tx{display:none}
+  .brand-mark{width:34px;height:34px}
+  .navchip{display:none}
+  .navlinks{justify-content:flex-start}
+  .navlink{padding:6px 9px;font-size:11.5px}
+  #heroWave{opacity:.55}
+  h1 .sm,.lede{text-shadow:0 1px 14px rgba(6,9,17,.95),0 0 5px rgba(6,9,17,.9)}
+}
+@media (max-width:430px){
+  .navlinks{gap:0;min-width:0}
+  .navlink{padding:7px 4.5px;font-size:10.8px;letter-spacing:0}
+  .nav{gap:6px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  padding:112px 24px 64px;overflow:hidden}
+#heroWave{position:absolute;inset:0;width:100%;height:100%;opacity:.85;pointer-events:none}
+.hero-glow{position:absolute;left:50%;top:38%;width:780px;height:780px;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(79,240,192,.13),transparent 62%);filter:blur(10px);pointer-events:none}
+.hero-inner{position:relative;width:min(1180px,100%);margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.22em;color:#4ff0c0;
+  text-transform:uppercase;margin:0 0 26px}
+.eyebrow::before{content:"";width:26px;height:1px;background:#4ff0c0;opacity:.7}
+h1{margin:0;font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-weight:600;
+  font-size:clamp(46px,8.2vw,104px);line-height:.98;letter-spacing:-.03em}
+h1 .hl{color:#4ff0c0;position:relative;display:inline-block;isolation:isolate}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.12em;background:rgba(79,240,192,.28);z-index:-1}
+h1 .sm{display:block;font-size:.26em;letter-spacing:.01em;color:#93a3bd;font-weight:400;margin-top:26px;line-height:1.5;max-width:730px;text-wrap:pretty}
+.lede{max-width:640px;margin:26px 0 0;color:#a3b1c8;font-size:15.5px}
+.lede b{color:#dfe8f5;font-weight:500}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{appearance:none;border:1px solid rgba(79,240,192,.42);background:linear-gradient(180deg,rgba(79,240,192,.2),rgba(79,240,192,.06));
+  color:#dffff6;padding:11px 20px;border-radius:10px;font-size:13.5px;cursor:pointer;transition:.22s;display:inline-flex;align-items:center;gap:9px}
+.btn:hover{transform:translateY(-1px);background:linear-gradient(180deg,rgba(79,240,192,.3),rgba(79,240,192,.1));box-shadow:0 10px 30px -12px rgba(79,240,192,.6)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{border-color:rgba(148,178,220,.28);background:rgba(148,178,220,.06);color:#c3cfe3}
+.btn.ghost:hover{background:rgba(148,178,220,.11);box-shadow:none}
+.btn .arw{font-family:"JetBrains Mono",monospace;opacity:.7}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:52px;max-width:820px}
+.stat{border-top:1px solid rgba(148,178,220,.2);padding-top:12px}
+.stat b{display:block;font-family:"Space Grotesk",sans-serif;font-size:30px;line-height:1;color:#eef6ff}
+.stat span{display:block;font-size:11px;color:#7e8da8;margin-top:7px;letter-spacing:.04em}
+@media (max-width:760px){
+  .hero{padding-top:96px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:38px}
+  .stat b{font-size:24px}
+}
+.ticker{position:absolute;left:0;right:0;bottom:0;border-top:1px solid rgba(148,178,220,.12);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  background:rgba(6,9,17,.5);overflow:hidden;padding:9px 0}
+.ticker-in{display:flex;gap:34px;width:max-content;animation:tick 46s linear infinite;
+  font-size:11.5px;color:#6d7f9c;letter-spacing:.06em;white-space:nowrap}
+.ticker-in span b{color:#4ff0c0;font-weight:400}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- section ---------- */
+.section{position:relative;width:min(1180px,100%);margin:0 auto;padding:96px 24px 30px;scroll-margin-top:58px}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;padding-bottom:18px;border-bottom:1px solid rgba(148,178,220,.14)}
+.secidx{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:#4ff0c0;padding:3px 8px;
+  border:1px solid rgba(79,240,192,.25);border-radius:5px;background:rgba(79,240,192,.05)}
+.sectitle{font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-size:clamp(26px,4vw,40px);font-weight:600;margin:0;letter-spacing:-.02em;line-height:1.15}
+.seclede{flex:1 1 300px;min-width:260px;margin:0;color:#8f9eb7;font-size:13.5px;text-align:right}
+@media (max-width:700px){.seclede{text-align:left;flex-basis:100%;margin-top:6px}}
+.subhead{font-family:"Space Grotesk",sans-serif;font-size:12px;letter-spacing:.18em;color:#7e8da8;text-transform:uppercase;margin:42px 0 16px}
+
+/* ---------- 01 chain ---------- */
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:34px}
+.ch-node{position:relative;padding:22px 18px 24px;border:1px solid rgba(148,178,220,.14);
+  background:linear-gradient(180deg,rgba(17,26,46,.72),rgba(11,16,28,.55));transition:.25s}
+.ch-node:first-child{border-radius:12px 0 0 12px}
+.ch-node:last-child{border-radius:0 12px 12px 0}
+.ch-node + .ch-node{border-left:none}
+.ch-node::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(148,178,220,.18)}
+.ch-node:hover{background:linear-gradient(180deg,rgba(21,34,58,.9),rgba(11,16,28,.6));transform:translateY(-2px);z-index:2;
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}
+.ch-node:hover::before{background:#4ff0c0}
+.ch-num{font-family:"JetBrains Mono",monospace;font-size:10px;color:#5f718f;letter-spacing:.12em}
+.ch-title{font-size:15.5px;font-weight:600;margin:9px 0 4px;letter-spacing:.01em}
+.ch-en{font-family:"JetBrains Mono",monospace;font-size:10px;color:#4ff0c0;letter-spacing:.05em;opacity:.8}
+.ch-sub{font-size:12px;color:#8f9eb7;margin:10px 0 0}
+.ch-sub li{list-style:none;margin:3px 0}
+.ch-sub li::before{content:"›";color:#4a5a76;margin-right:6px}
+.ch-sub{padding-left:0}
+@media (max-width:920px){
+  .chain{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ch-node{border-radius:12px!important;border-left:1px solid rgba(148,178,220,.14)!important;margin-bottom:-1px}
+}
+@media (max-width:560px){.chain{grid-template-columns:1fr}}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+.tbl th{text-align:left;font-weight:500;font-size:11px;letter-spacing:.08em;color:#6d7f9c;
+  border-bottom:1px solid rgba(148,178,220,.18);padding:8px 10px;text-transform:uppercase}
+.tbl td{padding:10px;border-bottom:1px solid rgba(148,178,220,.08);color:#c3cfe3;vertical-align:top}
+.tbl td.mono{color:#8fdcc6;font-size:11.5px;white-space:nowrap}
+.tbl tr:hover td{background:rgba(148,178,220,.04)}
+.tablewrap{overflow-x:auto;border:1px solid rgba(148,178,220,.12);border-radius:12px;background:rgba(11,16,28,.5);padding:4px 6px 2px}
+.tablewrap .tbl{margin:0}
+.callout{margin-top:26px;padding:18px 20px;border-left:2px solid #ffb469;background:linear-gradient(90deg,rgba(255,180,105,.09),transparent 70%);
+  border-radius:0 12px 12px 0;font-size:13px;color:#c9d4e6}
+.callout b{color:#ffb469;font-weight:500}
+.callout .mono{color:#ffcf9f;font-size:11.5px}
+
+/* ---------- 02 body map ---------- */
+.map-wrap{display:grid;grid-template-columns:400px 1fr;gap:26px;margin-top:30px;align-items:start}
+@media (max-width:900px){.map-wrap{grid-template-columns:1fr}}
+.bodycard{position:relative;border:1px solid rgba(148,178,220,.14);border-radius:18px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 10%,rgba(20,32,54,.9),rgba(9,13,24,.9))}
+.bodycard svg{display:block;width:100%;height:auto}
+.bodycard-tip{position:absolute;left:14px;bottom:12px;font-size:10.5px;color:#6d7f9c;letter-spacing:.05em}
+.hotspot{cursor:pointer}
+.hotspot circle,.hotspot rect{transition:.22s}
+.hotspot .dot{fill:rgba(79,240,192,.14);stroke:rgba(79,240,192,.55);stroke-width:1.2}
+.hotspot:hover .dot{fill:rgba(79,240,192,.34);stroke:#4ff0c0;r:14}
+.hotspot.active .dot{fill:#4ff0c0;stroke:#4ff0c0}
+.hotspot.active text{fill:#060911}
+.hotspot text{font-size:8.6px;fill:#9fb3cc;font-family:"JetBrains Mono",monospace;letter-spacing:.02em}
+.hotspot .ring{fill:none;stroke:rgba(79,240,192,.28);stroke-width:1;opacity:0;transform-origin:center}
+.hotspot.active .ring{animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{opacity:.7;r:8}100%{opacity:0;r:26}}
+
+.map-detail{border:1px solid rgba(148,178,220,.14);border-radius:18px;padding:24px 26px;
+  background:linear-gradient(180deg,rgba(16,24,42,.86),rgba(10,15,26,.8));min-height:430px}
+.map-detail h3{margin:0;font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-size:26px;font-weight:600;letter-spacing:-.01em}
+.map-detail .en{font-family:"JetBrains Mono",monospace;font-size:11px;color:#4ff0c0;letter-spacing:.1em;margin-top:3px}
+.map-detail .hint{color:#8f9eb7;font-size:12.5px;margin:10px 0 18px}
+.map-detail .lbl{font-size:10px;letter-spacing:.16em;color:#6d7f9c;text-transform:uppercase;margin:22px 0 9px}
+.mtable{width:100%;border-collapse:collapse;font-size:12px}
+.mtable td{padding:7px 0;border-bottom:1px dashed rgba(148,178,220,.14);color:#c3cfe3}
+.mtable td:last-child{text-align:right;font-family:"JetBrains Mono",monospace;font-size:11px;color:#8fdcc6;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:11.5px;padding:5px 10px;border-radius:100px;border:1px solid rgba(148,178,220,.22);
+  background:rgba(148,178,220,.06);color:#c3cfe3;cursor:pointer;transition:.18s;white-space:nowrap}
+.chip:hover{border-color:rgba(79,240,192,.5);color:#dffff6;background:rgba(79,240,192,.1)}
+.chip.act{border-color:rgba(255,180,105,.36);color:#ffcf9f;background:rgba(255,180,105,.08)}
+.chip.act:hover{border-color:rgba(255,180,105,.7);background:rgba(255,180,105,.14)}
+.chip.static{cursor:default}
+.tipbox{margin-top:20px;padding:12px 14px;border-radius:10px;background:rgba(79,240,192,.06);
+  border:1px solid rgba(79,240,192,.18);font-size:12px;color:#a9c9bf}
+.tipbox b{color:#4ff0c0;font-weight:500}
+
+/* ---------- 03 dictionary ---------- */
+.dictbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:26px 0 18px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filter{appearance:none;border:1px solid rgba(148,178,220,.18);background:rgba(148,178,220,.05);color:#93a3bd;
+  font-size:11.5px;padding:6px 12px;border-radius:100px;cursor:pointer;transition:.18s}
+.filter:hover{color:#dfe8f5;border-color:rgba(148,178,220,.4)}
+.filter.on{color:#4ff0c0;border-color:rgba(79,240,192,.45);background:rgba(79,240,192,.1)}
+.count{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;color:#6d7f9c}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px}
+.card{position:relative;text-align:left;appearance:none;border:1px solid rgba(148,178,220,.14);border-radius:14px;
+  padding:16px 17px 14px;background:linear-gradient(170deg,rgba(18,28,48,.78),rgba(10,15,26,.6));
+  color:inherit;cursor:pointer;transition:.22s;overflow:hidden;display:flex;flex-direction:column;min-height:172px}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(220px 120px at 100% 0%,rgba(79,240,192,.12),transparent 70%);
+  opacity:0;transition:.25s;pointer-events:none}
+.card:hover{transform:translateY(-3px);border-color:rgba(148,178,220,.36);box-shadow:0 22px 44px -26px rgba(0,0,0,.95)}
+.card:hover::after{opacity:1}
+.card.expand{border-color:rgba(79,240,192,.4)}
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.badge{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.12em;padding:2px 7px;border-radius:4px}
+.badge.sensor{color:#4ff0c0;background:rgba(79,240,192,.1);border:1px solid rgba(79,240,192,.28)}
+.badge.actuator{color:#ffb469;background:rgba(255,180,105,.1);border:1px solid rgba(255,180,105,.3)}
+.badge.dom{color:#a78bfa;border:1px solid rgba(167,139,250,.24);background:rgba(167,139,250,.07);font-family:"Noto Sans SC",sans-serif;letter-spacing:.04em}
+.card-name{font-size:16px;font-weight:600;letter-spacing:.01em;line-height:1.35}
+.card-en{font-family:"JetBrains Mono",monospace;font-size:10px;color:#6d7f9c;letter-spacing:.03em;margin-top:2px}
+.card-one{font-size:12.5px;color:#93a3bd;margin-top:9px;line-height:1.6}
+.card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:12px}
+.card-specs{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#7e8da8;letter-spacing:.01em;max-width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-link{font-size:11px;color:#4ff0c0;opacity:.85}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:120;display:flex;justify-content:flex-end;pointer-events:none}
+.sheet .backdrop{position:absolute;inset:0;background:rgba(3,6,12,.72);opacity:0;transition:.3s;backdrop-filter:blur(3px)}
+.sheet-inner{position:relative;width:min(700px,100%);height:100%;overflow-y:auto;background:#0a101d;
+  border-left:1px solid rgba(148,178,220,.18);transform:translateX(24px);opacity:0;transition:.34s cubic-bezier(.2,.7,.2,1);
+  box-shadow:-30px 0 80px -30px rgba(0,0,0,.9)}
+.sheet.open{pointer-events:auto}
+.sheet.open .backdrop{opacity:1}
+.sheet.open .sheet-inner{transform:none;opacity:1}
+.sheet-head{position:sticky;top:0;z-index:2;padding:22px 26px 18px;background:linear-gradient(180deg,#0a101d 70%,rgba(10,16,29,0));
+  border-bottom:1px solid rgba(148,178,220,.1);display:flex;gap:12px;align-items:flex-start}
+.sheet-head .meta{flex:1}
+.sheet-head h3{margin:0;font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sheet-head .en{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#4ff0c0;letter-spacing:.1em;margin-top:4px}
+.sheet-head .badges{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.xbtn{appearance:none;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(148,178,220,.24);
+  background:rgba(148,178,220,.07);color:#c3cfe3;cursor:pointer;font-size:16px;line-height:1;display:grid;place-items:center;transition:.2s}
+.xbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+.sheet-body{padding:6px 26px 80px}
+.sheet-sec{margin-top:24px}
+.sheet-sec .lbl{font-size:10px;letter-spacing:.16em;color:#6d7f9c;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sheet-sec .lbl::after{content:"";height:1px;flex:1;background:rgba(148,178,220,.12)}
+.kvtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.kvtable td{padding:8px 0;border-bottom:1px solid rgba(148,178,220,.08);vertical-align:top}
+.kvtable td:first-child{width:96px;color:#7e8da8;font-size:11.5px}
+.kvtable td:last-child{color:#dbe5f3;font-family:"JetBrains Mono",monospace;font-size:11.5px}
+.code{border:1px solid rgba(148,178,220,.16);border-radius:10px;background:#070c16;overflow:hidden}
+.code-head{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid rgba(148,178,220,.12);
+  background:rgba(148,178,220,.05);font-family:"JetBrains Mono",monospace;font-size:10px;color:#7e8da8;letter-spacing:.06em}
+.code-head .dots{display:flex;gap:4px;margin-right:2px}
+.code-head .dots i{width:6px;height:6px;border-radius:50%;background:#2c3a55;display:block}
+.copy{margin-left:auto;appearance:none;border:1px solid rgba(148,178,220,.2);background:transparent;color:#93a3bd;
+  font-size:10px;padding:2px 8px;border-radius:5px;cursor:pointer;font-family:"JetBrains Mono",monospace;transition:.2s}
+.copy:hover{color:#4ff0c0;border-color:rgba(79,240,192,.4)}
+pre{margin:0;padding:14px 14px;font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:1.75;
+  color:#b9cbe1;overflow-x:auto;tab-size:2}
+pre .k{color:#4ff0c0}
+pre .s{color:#ffcf9f}
+pre .n{color:#a78bfa}
+pre .c{color:#4d5c76;font-style:italic}
+pre .f{color:#5cc8ff}
+.caveats{margin:0;padding:0}
+.caveats li{list-style:none;font-size:12.5px;color:#aebdd2;padding:7px 0 7px 18px;position:relative;border-bottom:1px dashed rgba(148,178,220,.1)}
+.caveats li::before{content:"!";position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:50%;
+  display:grid;place-items:center;font-size:8px;color:#ffb469;border:1px solid rgba(255,180,105,.35)}
+.sheet-foot{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet-note{font-size:11px;color:#5f718f;margin-top:14px}
+
+/* ---------- 04 lab ---------- */
+.lab{margin-top:28px;border:1px solid rgba(148,178,220,.16);border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(14,21,37,.9),rgba(8,12,22,.9))}
+.tabs{display:flex;gap:0;border-bottom:1px solid rgba(148,178,220,.14);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;flex:1 0 auto;border:none;border-bottom:2px solid transparent;background:transparent;
+  color:#7e8da8;font-size:12.5px;padding:14px 18px;cursor:pointer;transition:.18s;white-space:nowrap;letter-spacing:.02em}
+.tab:hover{color:#c3cfe3;background:rgba(148,178,220,.05)}
+.tab.on{color:#4ff0c0;border-bottom-color:#4ff0c0;background:rgba(79,240,192,.05)}
+.tab .idx{font-family:"JetBrains Mono",monospace;font-size:10px;opacity:.5;margin-right:7px}
+.panel{padding:22px 24px 26px;display:none}
+.panel.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.panel-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.panel-head h4{margin:0;font-size:15px;font-weight:600}
+.panel-head p{margin:0;font-size:11.5px;color:#7e8da8;flex:1 1 260px}
+.src-badge{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.08em;padding:3px 8px;border-radius:4px;
+  border:1px solid rgba(148,178,220,.24);color:#7e8da8;white-space:nowrap}
+.src-badge.real{color:#4ff0c0;border-color:rgba(79,240,192,.4);background:rgba(79,240,192,.08)}
+.src-badge.sim{color:#ffb469;border-color:rgba(255,180,105,.35);background:rgba(255,180,105,.07)}
+.labgrid{display:grid;grid-template-columns:1fr 232px;gap:18px;align-items:start}
+@media (max-width:860px){.labgrid{grid-template-columns:1fr}}
+.stage{border:1px solid rgba(148,178,220,.14);border-radius:12px;background:#080d18;padding:12px;position:relative}
+.stage canvas{display:block;width:100%;height:190px}
+.stage .cap{position:absolute;left:12px;top:10px;font-family:"JetBrains Mono",monospace;font-size:9.5px;color:#7e8da8;letter-spacing:.1em;background:rgba(7,12,22,.78);padding:2px 6px;border-radius:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:10px;color:#7e8da8}
+.legend i{display:inline-block;width:9px;height:2px;vertical-align:middle;margin-right:5px}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout{border:1px solid rgba(148,178,220,.12);border-radius:10px;padding:9px 11px;background:rgba(148,178,220,.03)}
+.readout span{display:block;font-size:9.5px;letter-spacing:.1em;color:#6d7f9c;text-transform:uppercase}
+.readout b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.2;margin-top:3px;color:#e9f2ff}
+.readout b em{font-style:normal;font-size:11px;color:#7e8da8;margin-left:3px;font-family:"JetBrains Mono",monospace}
+.readout.acc b{color:#4ff0c0}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl .btn{padding:8px 15px;font-size:12px}
+.ctrl .btn.stop{border-color:rgba(255,122,147,.35);background:rgba(255,122,147,.08);color:#ffc0cc}
+.switch{display:inline-flex;align-items:flex-start;gap:7px;font-size:11.5px;color:#93a3bd;cursor:pointer;user-select:none;max-width:100%;line-height:1.5}
+.switch input{appearance:none;width:32px;height:18px;border-radius:100px;background:rgba(148,178,220,.18);position:relative;cursor:pointer;transition:.2s;margin:1px 0 0;flex:none}
+.switch input::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#c3cfe3;top:3px;left:3px;transition:.2s}
+.switch input:checked{background:rgba(79,240,192,.45)}
+.switch input:checked::after{left:17px;background:#060911}
+.frame-box{margin-top:18px;border:1px solid rgba(148,178,220,.14);border-radius:12px;background:#070c16;overflow:hidden}
+.frame-box .code-head{background:rgba(148,178,220,.05)}
+.frame-box pre{max-height:150px;overflow:auto;font-size:11px}
+.note-inline{font-size:11.5px;color:#7e8da8;margin-top:12px;line-height:1.7}
+.note-inline b{color:#ffb469;font-weight:500}
+
+.video-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(148,178,220,.16);background:#05090f;aspect-ratio:4/3}
+.ppg-left{display:flex;gap:12px;min-width:0}
+.ppg-left .video-wrap{width:228px;height:230px;flex:none;aspect-ratio:auto}
+.ppg-left .stage{flex:1;min-width:0;height:230px}
+.ppg-left .stage canvas{height:100%}
+@media (max-width:640px){
+  .ppg-left{flex-direction:column}
+  .ppg-left .video-wrap{width:100%;height:190px}
+  .ppg-left .stage{height:150px}
+}
+.video-wrap video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.video-wrap .guide{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);
+  border:1px dashed rgba(79,240,192,.55);border-radius:8px;pointer-events:none;opacity:0;transition:.25s}
+.video-wrap.live .guide{opacity:1}
+.video-wrap .guide::after{content:"指尖 / 额部置于框内";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+  white-space:nowrap;font-size:9px;color:#c8f7e8;letter-spacing:.05em;background:rgba(4,8,14,.74);
+  padding:2px 7px;border-radius:5px;border:1px solid rgba(79,240,192,.18)}
+.video-wrap .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#5f718f;font-size:11.5px;text-align:center;padding:0 18px;line-height:1.6}
+.bpm{display:flex;align-items:baseline;gap:8px}
+.bpm strong{font-family:"Space Grotesk",sans-serif;font-size:44px;line-height:1;color:#4ff0c0}
+.bpm span{font-family:"JetBrains Mono",monospace;font-size:11px;color:#7e8da8}
+.wave-legend{font-family:"JetBrains Mono",monospace;font-size:10px;color:#6d7f9c}
+
+.micbars{display:flex;align-items:flex-end;gap:2px;height:120px;padding:10px 4px 0;border:1px solid rgba(148,178,220,.12);border-radius:10px;background:#070c16}
+.micbars i{flex:1;background:linear-gradient(180deg,#4ff0c0,rgba(79,240,192,.18));border-radius:2px 2px 0 0;min-height:2px;transition:height .05s linear}
+.dbline{display:flex;gap:14px;align-items:center;margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:11px;color:#7e8da8}
+.dbline b{color:#e9f2ff;font-size:15px}
+
+.pad{position:relative;height:220px;border:1px solid rgba(148,178,220,.16);border-radius:12px;background:
+  radial-gradient(60% 60% at 50% 50%,rgba(79,240,192,.07),transparent 70%),#070c16;touch-action:none;overflow:hidden;cursor:crosshair}
+.pad::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,178,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,178,220,.07) 1px,transparent 1px);background-size:34px 34px}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.pad .ph2{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;color:#5f718f;pointer-events:none}
+.pad .force{position:absolute;left:12px;bottom:10px;font-family:"JetBrains Mono",monospace;font-size:11px;color:#8fdcc6}
+.vib-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vib-row button{appearance:none;border:1px solid rgba(255,180,105,.3);background:rgba(255,180,105,.08);color:#ffcf9f;
+  border-radius:8px;padding:7px 13px;font-size:11.5px;cursor:pointer;transition:.18s}
+.vib-row button:hover{background:rgba(255,180,105,.16);border-color:rgba(255,180,105,.55)}
+.vib-row button:active{transform:scale(.97)}
+.flash{animation:flash .18s linear}
+@keyframes flash{0%,100%{background-color:transparent}50%{background-color:rgba(255,255,255,.55)}}
+
+/* ---------- 05 recipes ---------- */
+.recipes{display:grid;gap:10px;margin-top:28px}
+.recipe{border:1px solid rgba(148,178,220,.14);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,rgba(16,24,42,.7),rgba(9,13,24,.6));transition:.25s}
+.recipe.open{border-color:rgba(79,240,192,.3);background:linear-gradient(180deg,rgba(18,30,50,.9),rgba(9,13,24,.7))}
+.recipe-head{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none}
+.recipe-head .rnum{font-family:"JetBrains Mono",monospace;font-size:10px;color:#4ff0c0;letter-spacing:.1em;flex:none}
+.recipe-head h4{margin:0;font-size:15px;font-weight:600;flex:1}
+.recipe-head .sub{font-size:11.5px;color:#7e8da8;flex:none}
+.recipe-head .plus{width:22px;height:22px;border-radius:50%;border:1px solid rgba(148,178,220,.24);display:grid;place-items:center;color:#93a3bd;font-size:14px;transition:.25s;flex:none}
+.recipe.open .plus{transform:rotate(45deg);color:#4ff0c0;border-color:rgba(79,240,192,.5)}
+.recipe-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.recipe.open .recipe-body{max-height:800px}
+.recipe-inner{padding:2px 20px 22px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.flow-step{flex:1 1 150px;border:1px solid rgba(148,178,220,.14);border-radius:10px;padding:10px 12px;background:rgba(7,12,22,.6);min-width:0}
+.flow-step .fl{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.1em;color:#5f718f;display:block;margin-bottom:5px}
+.flow-step .ft{font-size:12.5px;color:#dbe5f3;line-height:1.5}
+.flow-step .fd{font-size:10.5px;color:#7e8da8;margin-top:4px}
+.flow-step.hw{border-color:rgba(79,240,192,.26)}
+.flow-step.out{border-color:rgba(255,180,105,.28)}
+.challenge{margin-top:14px;font-size:12px;color:#aebdd2;border-left:2px solid rgba(167,139,250,.5);padding-left:12px}
+.challenge b{color:#c4b5fd;font-weight:500}
+@media (max-width:700px){.flow-step{flex-basis:100%}}
+
+/* ---------- 06 notes ---------- */
+.notegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:26px}
+.note{border:1px solid rgba(148,178,220,.13);border-radius:12px;padding:16px 18px;background:rgba(148,178,220,.035)}
+.note .lbl{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;color:#4ff0c0;margin-bottom:8px}
+.note h5{margin:0 0 7px;font-size:13.5px;font-weight:600}
+.note p{margin:0;font-size:12px;color:#93a3bd;line-height:1.7}
+.note p b{color:#dfe8f5;font-weight:500}
+.uni{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.uni span{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#9fb3cc;border:1px solid rgba(148,178,220,.16);
+  border-radius:6px;padding:5px 9px;background:rgba(148,178,220,.04)}
+.uni span b{color:#4ff0c0;font-weight:400}
+
+/* ---------- footer ---------- */
+.foot{width:min(1180px,100%);margin:70px auto 0;padding:30px 24px 70px;border-top:1px solid rgba(148,178,220,.14);
+  display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+.foot .fl{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;color:#5f718f}
+.foot p{margin:6px 0 0;font-size:12px;color:#7e8da8;max-width:620px}
+.foot a{color:#8fdcc6;border-bottom:1px dashed rgba(143,220,198,.35)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:200;
+  background:rgba(13,20,34,.96);border:1px solid rgba(79,240,192,.3);color:#dffff6;
+  padding:10px 16px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.3s;
+  box-shadow:0 20px 50px -20px rgba(0,0,0,.9);max-width:86vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:640px){
+  .tabs{flex-wrap:wrap}
+  .tab{flex:1 0 50%;padding:11px 10px;font-size:11.5px;border-bottom:1px solid rgba(148,178,220,.1)}
+  .tab.on{border-bottom-color:#4ff0c0}
+  .panel{padding:18px 16px 22px}
+  .stage canvas{height:170px}
+}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .ticker-in{animation:none}
+  .hotspot.active .ring{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<nav class="nav">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ff0c0" stroke-width="1.6">
+        <path d="M2 12h4l2.5-6 3 12 3-9 2.5 3H22" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-tx">
+      <strong>人体接口 Human I/O</strong>
+      <span>WEARABLE HCI · 教学演示</span>
+    </div>
+  </div>
+  <div class="navlinks">
+    <a class="navlink" href="#chain">信号链</a>
+    <a class="navlink" href="#map">人体地图</a>
+    <a class="navlink" href="#dict">硬件字典</a>
+    <a class="navlink" href="#lab">实时调用</a>
+    <a class="navlink" href="#recipe">设计配方</a>
+    <a class="navlink" href="#notes">工程注记</a>
+  </div>
+  <span class="navchip">浏览器可真实调用</span>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <canvas id="heroWave" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow mono">SENSOR → DATA → ACTUATOR · 2026</p>
+    <h1>把人体<br><span class="hl">接进</span>电路里
+      <span class="sm">可穿戴人机交互的硬件字典：17 类传感器、10 类执行器、12 个身体位点，以及它们与人体数据之间的映射线。</span>
+    </h1>
+    <p class="lede">这不只是一份规格表。每个器件都能点开：<b>它读什么、怎么被采样、输出的数据帧长什么样、在浏览器里怎样真的调起来</b>；每个身体部位都能反查：<b>这里能采到什么、能反馈什么</b>。适合课程演示，也适合当你做课程项目时的选型起点。</p>
+    <div class="hero-actions">
+      <a class="btn" href="#lab">直接看实时调用 <span class="arw">→</span></a>
+      <a class="btn ghost" href="#dict">浏览硬件字典</a>
+      <a class="btn ghost" href="#map">从身体部位开始</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>17</b><span>类传感器 · 输入通道</span></div>
+      <div class="stat"><b>10</b><span>类执行器 · 输出通道</span></div>
+      <div class="stat"><b>12</b><span>个人体位点可反查</span></div>
+      <div class="stat"><b>4</b><span>个浏览器原生调用演示</span></div>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-in mono">
+      <span><b>PPG</b> 25–100 Hz · 心率 / 血氧 / HRV</span>
+      <span><b>IMU</b> ±16 g · 步态 / 姿态 / 手势</span>
+      <span><b>sEMG</b> ≥1 kHz · 肌肉激活</span>
+      <span><b>EDA</b> 4–32 Hz · 交感神经活动</span>
+      <span><b>LRA</b> 175 Hz 谐振 · 触觉纹理</span>
+      <span><b>Peltier</b> ΔT 60 K · 冷热反馈</span>
+      <span><b>EEG</b> 250–500 Hz · 注意力 / 睡眠</span>
+      <span><b>Web Bluetooth</b> GATT · 自定义硬件桥</span>
+      <span><b>PPG</b> 25–100 Hz · 心率 / 血氧 / HRV</span>
+      <span><b>IMU</b> ±16 g · 步态 / 姿态 / 手势</span>
+      <span><b>sEMG</b> ≥1 kHz · 肌肉激活</span>
+      <span><b>EDA</b> 4–32 Hz · 交感神经活动</span>
+      <span><b>LRA</b> 175 Hz 谐振 · 触觉纹理</span>
+      <span><b>Peltier</b> ΔT 60 K · 冷热反馈</span>
+      <span><b>EEG</b> 250–500 Hz · 注意力 / 睡眠</span>
+      <span><b>Web Bluetooth</b> GATT · 自定义硬件桥</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 01 信号链 ================= -->
+<section class="section" id="chain">
+  <div class="sechead reveal">
+    <span class="secidx mono">01 / SIGNAL CHAIN</span>
+    <h2 class="sectitle">一条数据的往返</h2>
+    <p class="seclede">做可穿戴交互，先别急着挑传感器。先问：<b>我想知道人的什么状态</b>，这个状态对应什么物理量，物理量用什么换能器变成电信号，再怎样变成一次可以被感知的反馈。</p>
+  </div>
+
+  <div class="chain reveal">
+    <div class="ch-node">
+      <span class="ch-num mono">01</span>
+      <div class="ch-title">人体现象</div>
+      <div class="ch-en">PHENOMENON</div>
+      <ul class="ch-sub">
+        <li>动作、姿态、步态</li>
+        <li>心搏、呼吸、体温</li>
+        <li>肌肉激活、神经电</li>
+        <li>情绪与唤醒（代理指标）</li>
+      </ul>
+    </div>
+    <div class="ch-node">
+      <span class="ch-num mono">02</span>
+      <div class="ch-title">换能</div>
+      <div class="ch-en">TRANSDUCTION</div>
+      <ul class="ch-sub">
+        <li>光 → 电流（PPG）</li>
+        <li>形变 → 电荷（压电）</li>
+        <li>电位 → 电压（ECG/EEG）</li>
+        <li>热 → 电阻（NTC）</li>
+      </ul>
+    </div>
+    <div class="ch-node">
+      <span class="ch-num mono">03</span>
+      <div class="ch-title">采样与数字化</div>
+      <div class="ch-en">ACQUISITION</div>
+      <ul class="ch-sub">
+        <li>放大 + 滤波 + ADC</li>
+        <li>采样率、位深、量程</li>
+        <li>时间戳与丢包处理</li>
+        <li>标定：ADU → 物理单位</li>
+      </ul>
+    </div>
+    <div class="ch-node">
+      <span class="ch-num mono">04</span>
+      <div class="ch-title">特征与决策</div>
+      <div class="ch-en">FEATURES → DECISION</div>
+      <ul class="ch-sub">
+        <li>时域：RMS / 峰值 / 过零率</li>
+        <li>频域：功率谱 / 主频</li>
+        <li>阈值规则 / 分类模型</li>
+        <li>个体基线，而非绝对值</li>
+      </ul>
+    </div>
+    <div class="ch-node">
+      <span class="ch-num mono">05</span>
+      <div class="ch-title">执行与反馈</div>
+      <div class="ch-en">ACTUATION</div>
+      <ul class="ch-sub">
+        <li>振动 / 电触觉 / 冷热</li>
+        <li>声音 / 骨传导 / 光</li>
+        <li>电刺激 / 微泵 / 气动</li>
+        <li>闭环延迟决定体验</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="subhead mono reveal">采样率速查 · 别用 100 Hz 去采肌电</p>
+  <div class="tablewrap reveal">
+    <table class="tbl">
+      <thead><tr><th>人体信号</th><th>有效带宽</th><th>建议采样率</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td>心率（PPG 波形）</td><td class="mono">0.5–5 Hz</td><td class="mono">25–100 Hz</td><td>只为数心搏可以很低；要算 HRV 的 dicrotic notch 就得留余量</td></tr>
+        <tr><td>呼吸</td><td class="mono">0.1–1 Hz</td><td class="mono">10–50 Hz</td><td>呼吸本身很慢，但胸带要同步捕捉体动</td></tr>
+        <tr><td>步态 / 手势</td><td class="mono">0.5–20 Hz</td><td class="mono">50–200 Hz</td><td>着地冲击的高频分量决定步态分期</td></tr>
+        <tr><td>表面肌电 sEMG</td><td class="mono">20–500 Hz</td><td class="mono">≥ 1000 Hz</td><td>能量集中在 50–150 Hz，欠采样会直接丢掉手势信息</td></tr>
+        <tr><td>脑电 EEG</td><td class="mono">0.5–45 Hz</td><td class="mono">≥ 250 Hz</td><td>还要给 50 Hz 工频陷波留空间</td></tr>
+        <tr><td>皮肤电 EDA</td><td class="mono">0–5 Hz</td><td class="mono">4–32 Hz</td><td>反应本身慢（上升 1–3 s），采样高只是浪费功耗</td></tr>
+        <tr><td>皮肤温度</td><td class="mono">0–0.1 Hz</td><td class="mono">1–4 Hz</td><td>热惯性大，1 Hz 已足够</td></tr>
+        <tr><td>语音 / 呼吸音</td><td class="mono">20–8000 Hz</td><td class="mono">16 kHz</td><td>要保留辅音与呼吸音的频谱细节</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout reveal">
+    <b>Nyquist 只是下限，不是目标。</b>采样率 ≥ 2×最高频率才能重建，但真实系统还要留 2–5 倍余量给抗混叠滤波与特征提取；反过来，盲目提高采样率会线性推高功耗与无线带宽 —— 一颗 1 kHz 的三轴 IMU 与 50 Hz 的计步器，电池寿命可能差一个数量级。
+  </div>
+</section>
+
+<!-- ================= 02 人体地图 ================= -->
+<section class="section" id="map">
+  <div class="sechead reveal">
+    <span class="secidx mono">02 / BODY MAP</span>
+    <h2 class="sectitle">从身体反查器件</h2>
+    <p class="seclede">工程师习惯从器件出发，设计师应该从身体出发。点任意位点：左边告诉你<b>这里能读到什么数据</b>，右边告诉你<b>这里能放什么、能反馈什么</b>。</p>
+  </div>
+
+  <div class="map-wrap">
+    <div class="bodycard reveal">
+      <svg viewBox="0 0 320 560" role="img" aria-label="人体可穿戴位点示意">
+        <defs>
+          <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a2946"/>
+            <stop offset="100%" stop-color="#0d1526"/>
+          </linearGradient>
+          <linearGradient id="bodyLine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="rgba(120,170,230,.5)"/>
+            <stop offset="100%" stop-color="rgba(79,240,192,.22)"/>
+          </linearGradient>
+        </defs>
+        <g stroke="url(#bodyLine)" stroke-width="1.2" fill="url(#bodyGrad)">
+          <circle cx="160" cy="58" r="32"/>
+          <rect x="147" y="86" width="26" height="18" rx="6"/>
+          <path d="M112 104 C112 99 118 96 124 96 L196 96 C202 96 208 99 208 104 L204 180 C202 218 196 238 190 252 L130 252 C124 238 118 218 116 180 Z"/>
+          <path d="M112 110 C96 132 88 166 84 196 C80 222 78 252 76 276" fill="none" stroke-width="21" stroke-linecap="round" stroke="url(#bodyGrad)"/>
+          <path d="M208 110 C224 132 232 166 236 196 C240 222 242 252 244 276" fill="none" stroke-width="21" stroke-linecap="round" stroke="url(#bodyGrad)"/>
+          <path d="M142 252 C138 300 134 340 132 380 C130 420 128 452 128 478" fill="none" stroke-width="22" stroke-linecap="round" stroke="url(#bodyGrad)"/>
+          <path d="M178 252 C182 300 186 340 188 380 C190 420 192 452 192 478" fill="none" stroke-width="22" stroke-linecap="round" stroke="url(#bodyGrad)"/>
+          <circle cx="76" cy="286" r="11"/>
+          <circle cx="244" cy="286" r="11"/>
+          <ellipse cx="126" cy="492" rx="16" ry="8"/>
+          <ellipse cx="194" cy="492" rx="16" ry="8"/>
+        </g>
+        <path d="M160 90 L160 500" stroke="rgba(148,178,220,.12)" stroke-width="1" stroke-dasharray="2 6"/>
+        <g id="hotspots"></g>
+      </svg>
+      <div class="bodycard-tip mono">CLICK A SITE · 点击位点查看数据映射</div>
+    </div>
+    <div class="map-detail reveal" id="mapDetail"></div>
+  </div>
+  <p class="note-inline">※ 位点是「典型佩戴位置」，不是唯一答案。同一个传感器换个位置，信噪比、运动伪迹和语义都会变 —— 腕部 PPG 与耳内 PPG 的差别，往往比两家芯片的差别更大。</p>
+</section>
+
+<!-- ================= 03 硬件字典 ================= -->
+<section class="section" id="dict">
+  <div class="sechead reveal">
+    <span class="secidx mono">03 / COMPONENT INDEX</span>
+    <h2 class="sectitle">硬件字典</h2>
+    <p class="seclede">27 张卡片，每张都是「<b>物理量 → 电信号 → 数据帧 → 可用接口</b>」的完整链路。点开看规格、数据帧、工程坑，以及浏览器里怎么调用。</p>
+  </div>
+
+  <div class="dictbar reveal">
+    <div class="filters" id="filters">
+      <button class="filter on" data-filter="all">全部</button>
+      <button class="filter" data-filter="sensor">传感器</button>
+      <button class="filter" data-filter="actuator">执行器</button>
+      <button class="filter" data-filter="cardio">心血管</button>
+      <button class="filter" data-filter="neuro">神经 / 肌电</button>
+      <button class="filter" data-filter="motion">运动</button>
+      <button class="filter" data-filter="skin">皮肤</button>
+      <button class="filter" data-filter="env">环境 / 位置</button>
+      <button class="filter" data-filter="haptic">触觉反馈</button>
+    </div>
+    <span class="count mono" id="dictCount"></span>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<!-- ================= 04 实时调用台 ================= -->
+<section class="section" id="lab">
+  <div class="sechead reveal">
+    <span class="secidx mono">04 / LIVE BENCH</span>
+    <h2 class="sectitle">实时调用台</h2>
+    <p class="seclede">下面四个面板会<b>真的去调用你这台设备的硬件</b>（手机上效果最好）。没有权限或被拒绝时，自动切到合成信号，并明确标注 —— 演示数据永远不假装是实测。</p>
+  </div>
+
+  <div class="lab reveal">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-panel="imu"><span class="idx">A</span>运动 · IMU</button>
+      <button class="tab" data-panel="ppg"><span class="idx">B</span>血流 · 相机 PPG</button>
+      <button class="tab" data-panel="mic"><span class="idx">C</span>声音 · 麦克风</button>
+      <button class="tab" data-panel="pad"><span class="idx">D</span>触觉 · 压感与振动</button>
+    </div>
+
+    <!-- A -->
+    <div class="panel on" id="panel-imu">
+      <div class="panel-head">
+        <h4>三轴加速度 + 角速度</h4>
+        <p>走路时把手机/手表戴在身上，看 ax·ay·az 与去掉重力后的合成模长。右侧步频用自相关估计，只做教学用途。</p>
+        <span class="src-badge sim mono" id="imuSrc">SIM 合成信号</span>
+      </div>
+      <div class="labgrid">
+        <div>
+          <div class="stage">
+            <canvas id="imuChart"></canvas>
+            <span class="cap mono">ACCELERATION · g</span>
+          </div>
+          <div class="legend">
+            <span><i style="background:#4ff0c0"></i>ax</span>
+            <span><i style="background:#5cc8ff"></i>ay</span>
+            <span><i style="background:#a78bfa"></i>az</span>
+            <span><i style="background:#ffb469"></i>|a|−1</span>
+          </div>
+        </div>
+        <div>
+          <div class="readouts">
+            <div class="readout acc"><span>步频 cadence</span><b id="imuCad">—<em>spm</em></b></div>
+            <div class="readout"><span>活动强度 RMS</span><b id="imuRms">—<em>g</em></b></div>
+            <div class="readout"><span>峰值 peak</span><b id="imuPeak">—<em>g</em></b></div>
+            <div class="readout"><span>姿态 β / γ</span><b id="imuTilt" style="font-size:15px">—</b></div>
+          </div>
+          <div class="ctrl" style="margin-top:12px">
+            <button class="btn" id="imuStart">开始采样</button>
+            <button class="btn ghost" id="imuStop">停止</button>
+          </div>
+          <label class="switch" style="margin-top:12px">
+            <input type="checkbox" id="imuSim" checked> 合成信号（关闭 = 真实传感器）
+          </label>
+        </div>
+      </div>
+      <div class="frame-box">
+        <div class="code-head"><span class="dots"><i></i><i></i><i></i></span>DATA FRAME · 每帧一条 <button class="copy" data-copy="frameImu">COPY</button></div>
+        <pre id="frameImu" class="mono">{ }</pre>
+      </div>
+      <p class="note-inline"><b>注意：</b>iOS 需要用户手势触发 <span class="mono">DeviceMotionEvent.requestPermission()</span>；桌面浏览器通常没有运动传感器，会直接落到合成信号。真实数据里重力（≈1 g）叠加在运动上，必须做姿态解算才能分离。</p>
+    </div>
+
+    <!-- B -->
+    <div class="panel" id="panel-ppg">
+      <div class="panel-head">
+        <h4>用摄像头读血流</h4>
+        <p>指尖/额部贴住镜头，皮肤随心搏周期性变红。取画面中心区域的平均红色通道，去趋势后数峰值。</p>
+        <span class="src-badge sim mono" id="ppgSrc">SIM 合成信号</span>
+      </div>
+      <div class="labgrid">
+        <div class="ppg-left">
+          <div class="video-wrap" id="ppgVideoWrap">
+            <video id="ppgVideo" playsinline muted></video>
+            <div class="guide"></div>
+            <div class="ph" id="ppgPh">相机未开启<br><span class="mono" style="font-size:10px">CAMERA OFF</span></div>
+          </div>
+          <div class="stage">
+            <canvas id="ppgChart"></canvas>
+            <span class="cap mono">PPG · DETRENDED / NORMALIZED</span>
+          </div>
+        </div>
+        <div>
+          <div class="bpm"><strong id="ppgBpm">—</strong><span>BPM</span></div>
+          <div class="readouts" style="margin-top:12px">
+            <div class="readout"><span>灌注指数 PI</span><b id="ppgPI" style="font-size:18px">—</b></div>
+            <div class="readout"><span>信号质量</span><b id="ppgQ" style="font-size:18px">—</b></div>
+          </div>
+          <div class="ctrl" style="margin-top:12px">
+            <button class="btn" id="ppgStart">打开相机</button>
+            <button class="btn ghost" id="ppgStop">停止</button>
+          </div>
+          <label class="switch" style="margin-top:12px">
+            <input type="checkbox" id="ppgSim" checked> 合成波形（关闭 = 用相机）
+          </label>
+        </div>
+      </div>
+      <div class="frame-box">
+        <div class="code-head"><span class="dots"><i></i><i></i><i></i></span>DATA FRAME · 特征提取结果 <button class="copy" data-copy="framePpg">COPY</button></div>
+        <pre id="framePpg" class="mono">{ }</pre>
+      </div>
+      <p class="note-inline"><b>别过度解读：</b>相机 PPG 只能拿到心率与脉搏波形趋势，<b>测不了 SpO₂</b>（需要双波长 + 校准）。运动、按压过重、环境光都会破坏信号；这也不是医疗器械。</p>
+    </div>
+
+    <!-- C -->
+    <div class="panel" id="panel-mic">
+      <div class="panel-head">
+        <h4>声音：从呼吸到语音</h4>
+        <p>Web Audio 的 AnalyserNode 给出 32 个频带能量。说话、吹气、拍手，看频谱怎么变。</p>
+        <span class="src-badge real mono" id="micSrc">NO INPUT</span>
+      </div>
+      <div class="labgrid">
+        <div>
+          <div class="micbars" id="micBars"></div>
+          <div class="dbline">
+            <span>LEVEL</span><b id="micDb">—</b><span>dBFS</span>
+            <span style="margin-left:auto" id="micPeak">峰值 —</span>
+          </div>
+        </div>
+        <div>
+          <div class="readouts">
+            <div class="readout"><span>主频带</span><b id="micBand" style="font-size:16px">—</b></div>
+            <div class="readout"><span>帧率</span><b id="micFps" style="font-size:16px">60<em>fps</em></b></div>
+          </div>
+          <div class="ctrl" style="margin-top:12px">
+            <button class="btn" id="micStart">开启麦克风</button>
+            <button class="btn ghost" id="micStop">停止</button>
+          </div>
+          <p class="note-inline" style="margin-top:10px">声音是<b>高带宽、强隐私</b>的通道：能推断说话内容、环境、甚至呼吸状态。采集前先想清楚要不要在设备端做特征化，只上传特征。</p>
+        </div>
+      </div>
+      <div class="frame-box">
+        <div class="code-head"><span class="dots"><i></i><i></i><i></i></span>DATA FRAME · 频谱摘要 <button class="copy" data-copy="frameMic">COPY</button></div>
+        <pre id="frameMic" class="mono">{ }</pre>
+      </div>
+    </div>
+
+    <!-- D -->
+    <div class="panel" id="panel-pad">
+      <div class="panel-head">
+        <h4>输入端压感，输出端振动</h4>
+        <p>在触控板上滑动：能拿到位置和压力（有压感屏/笔才有真实值）。下面几个按钮会真的调用振动马达。</p>
+        <span class="src-badge real mono" id="padSrc">POINTER · 待输入</span>
+      </div>
+      <div class="labgrid">
+        <div class="pad" id="pad">
+          <canvas id="padCanvas"></canvas>
+          <div class="ph2" id="padPh">按住并滑动 · 拖动以采集轨迹</div>
+          <div class="force mono" id="padForce">pressure —</div>
+        </div>
+        <div>
+          <div class="readouts">
+            <div class="readout"><span>压力 pressure</span><b id="padP" style="font-size:19px">—</b></div>
+            <div class="readout"><span>坐标 x / y</span><b id="padXY" style="font-size:14px">—</b></div>
+          </div>
+          <div class="vib-row">
+            <button data-vib="60">单次 60 ms</button>
+            <button data-vib="double">双击</button>
+            <button data-vib="heart">心跳节奏</button>
+            <button data-vib="morse">摩斯 SOS</button>
+          </div>
+          <p class="note-inline" id="vibNote">振动 API 支持检测中…</p>
+        </div>
+      </div>
+      <div class="frame-box">
+        <div class="code-head"><span class="dots"><i></i><i></i><i></i></span>DATA FRAME · 指针事件 <button class="copy" data-copy="framePad">COPY</button></div>
+        <pre id="framePad" class="mono">{ }</pre>
+      </div>
+      <p class="note-inline"><b>输入 → 输出最短闭环：</b>压力越大，振动越强 —— 这就是一个只有两行代码的触觉反馈回路。真实产品里，这个回路必须在 10–20 ms 内闭合，否则用户会觉得「延迟」。</p>
+    </div>
+  </div>
+
+  <div class="callout reveal" style="margin-top:22px">
+    <b>浏览器不是一台完整的硬件主机。</b>它能直接碰到的只有运动传感器、相机、麦克风、振动马达、屏幕和扬声器。
+    <div class="mono" style="margin:8px 0 8px;color:#ffcf9f;font-size:11px;word-break:break-all">navigator.bluetooth.requestDevice({ filters: [{ services: [0x180d] }] })</div>
+    温度、心电、皮电、电刺激、冷热片，都要靠 BLE / Serial / HID 把数据搬进来。本页的「调用」因此分两层：<b>原生 API 是真的</b>，其余器件给的是接口写法与数据帧格式。
+  </div>
+</section>
+
+<!-- ================= 05 设计配方 ================= -->
+<section class="section" id="recipe">
+  <div class="sechead reveal">
+    <span class="secidx mono">05 / DESIGN RECIPES</span>
+    <h2 class="sectitle">四个闭环配方</h2>
+    <p class="seclede">选型不是列清单，是<b>把「信号 → 决策 → 反馈」接成一个能跑通的闭环</b>。点开看每个场景的完整链路，以及它最容易翻车的地方。</p>
+  </div>
+  <div class="recipes" id="recipes"></div>
+</section>
+
+<!-- ================= 06 工程注记 ================= -->
+<section class="section" id="notes">
+  <div class="sechead reveal">
+    <span class="secidx mono">06 / ENGINEERING NOTES</span>
+    <h2 class="sectitle">课堂不教，但一定会踩的坑</h2>
+    <p class="seclede">下面六条几乎覆盖了本科可穿戴项目 80% 的返工原因。做原型前读一遍，比多买两个传感器有用。</p>
+  </div>
+
+  <div class="notegrid">
+    <div class="note reveal">
+      <div class="lbl">01 / CALIBRATION</div>
+      <h5>ADU 不是物理量</h5>
+      <p>传感器给你的是计数。要用<b>已知参考</b>（砝码、水银体温计、标准心率带）做两点或多点标定，把 <span class="mono">raw → unit</span> 写进固件，并在数据帧里保留标定版本号。</p>
+    </div>
+    <div class="note reveal">
+      <div class="lbl">02 / INTERFACE</div>
+      <h5>电极—皮肤是一个电路</h5>
+      <p>干电极的接触阻抗随压力、出汗、体毛剧烈变化。ECG/EEG/sEMG 的前端必须高输入阻抗 + 右腿驱动/参考电极；<b>阻抗掉到 MΩ 级，噪声就会吞掉信号</b>。</p>
+    </div>
+    <div class="note reveal">
+      <div class="lbl">03 / ARTIFACT</div>
+      <h5>运动伪迹是第一大敌</h5>
+      <p>走路时 PPG 的基线漂移比心搏幅度大一个数量级。常见解法：加速度计做参考通道 + 自适应滤波（NLMS）、双波长差分、或干脆只在静止窗口采样。</p>
+    </div>
+    <div class="note reveal">
+      <div class="lbl">04 / POWER</div>
+      <h5>算平均电流，不算峰值</h5>
+      <p>PPG 的 LED 驱动、无线发射、振动马达都是脉冲负载。用<b>占空比 × 峰值电流</b>估平均功耗；一颗 100 mAh 的纽扣电池，撑不起 1 kHz 连续采样的 IMU + BLE。</p>
+    </div>
+    <div class="note reveal">
+      <div class="lbl">05 / LATENCY</div>
+      <h5>闭环延迟分级</h5>
+      <p>触觉反馈 <b>&lt; 10 ms</b>、视听同步 <b>&lt; 40 ms</b>、一般交互响应 <b>&lt; 100 ms</b>。超了就会出现「手感不对」，而不是「慢一点」。</p>
+    </div>
+    <div class="note reveal">
+      <div class="lbl">06 / ETHICS</div>
+      <h5>生理数据是敏感个人信息</h5>
+      <p>心率、脑电、皮电可以推断情绪、睡眠、健康状态。采集前要<b>知情同意</b>、最小化采集、优先端侧处理；不要把「情绪识别」当成产品卖点而不做伦理审查。</p>
+    </div>
+  </div>
+
+  <div class="callout reveal" style="margin-top:22px">
+    <b>做课程项目的最小可行组合：</b>IMU（运动）+ PPG（心血管）+ LRA（触觉输出）+ BLE。这四个通道已经足够撑起「姿态纠正」「手势确认」「情绪自适应」三类题目，而且都能在 3D 打印外壳里塞下。
+  </div>
+
+  <p class="subhead mono reveal">单位与量纲速查</p>
+  <div class="uni reveal">
+    <span><b>1 g</b> = 9.81 m/s²</span>
+    <span><b>dps</b> = °/s（角速度）</span>
+    <span><b>µS</b> = 微西门子（皮电导）</span>
+    <span><b>kPa</b> = 千帕（足底压力）</span>
+    <span><b>dBFS</b> = 相对满量程分贝</span>
+    <span><b>PI</b> = (max−min)/mean（灌注指数）</span>
+    <span><b>HRV</b> 常用 RMSSD / SDNN（ms）</span>
+    <span><b>spm</b> = steps per minute</span>
+  </div>
+</section>
+
+<footer class="foot">
+  <div>
+    <div class="fl mono">HUMAN I/O · WEARABLE HCI TEACHING DEMO</div>
+    <p>面向大三/大四的交互与硬件课程演示。规格数值为常见量级，具体以芯片手册为准；实时面板中的「合成信号」由前端模型生成，仅用于教学，不可作为测量结果引用。</p>
+  </div>
+  <div class="fl mono">SENSOR · DATA · ACTUATOR</div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 器件详情抽屉 -->
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="backdrop" data-close="1"></div>
+  <div class="sheet-inner" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div class="meta">
+        <div class="badges" id="sheetBadges"></div>
+        <h3 id="sheetTitle">—</h3>
+        <div class="en mono" id="sheetEn">—</div>
+      </div>
+      <button class="xbtn" data-close="1" aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+const HW = [
+/* ---------------- 传感器 ---------------- */
+{
+  id:'imu', type:'sensor', short:'IMU', name:'IMU 惯性测量单元', en:'ACCELEROMETER + GYROSCOPE',
+  dom:'运动学', cats:['motion'], ref:'BMI270 / ICM-42688-P',
+  one:'测三轴加速度与角速度，得到姿态、步态与手势 —— 可穿戴里最通用的输入通道。',
+  specs:[['采样率','50–1000 Hz'],['量程','±2…±16 g / ±125…±2000 dps'],['分辨率','16 bit'],['噪声','70–150 µg/√Hz'],['接口','I²C / SPI'],['功耗','0.5–1.5 mW']],
+  frame:{t:1024,ax:0.03,ay:-0.11,az:0.99,gx:1.4,gy:0.2,gz:-0.4,mag:1.00},
+  api:'DeviceMotionEvent · DeviceOrientationEvent · Generic Sensor API',
+  code:`// iOS 必须在用户手势里申请权限
+const ok = await DeviceMotionEvent.requestPermission();
+
+window.addEventListener('devicemotion', (e) => {
+  const a = e.accelerationIncludingGravity;   // m/s²，含重力
+  const r = e.rotationRate;                   // °/s
+  frame({
+    ax: a.x / 9.81, ay: a.y / 9.81, az: a.z / 9.81,
+    gx: r.alpha, gy: r.beta, gz: r.gamma
+  });
+});`,
+  caveats:['重力与运动叠加，必须做互补/卡尔曼滤波才能分离姿态','二次积分求位移会漂移，10 秒后基本不可用','佩戴松动会产生额外低频噪声','采样率和功耗近似线性，计步不需要 1 kHz'],
+  sites:['wrist','waist','knee','foot','head']
+},
+{
+  id:'mag', type:'sensor', short:'磁力计', name:'三轴磁力计', en:'MAGNETOMETER',
+  dom:'方位', cats:['motion','env'], ref:'LIS3MDL / AK09918C',
+  one:'测地磁场分量，给朝向与关节角度；也可作为磁跟踪系统的接收端。',
+  specs:[['量程','±1300 µT'],['分辨率','0.15 µT'],['采样率','10–100 Hz'],['接口','I²C'],['功耗','0.1–0.5 mW']],
+  frame:{t:2048,x:-12.4,y:23.8,z:-41.0,heading:128.5},
+  api:'DeviceOrientationEvent（已与 IMU 融合）',
+  code:`window.addEventListener('deviceorientation', (e) => {
+  // alpha 绕重力轴（罗盘方位），beta / gamma 为前后、左右倾斜
+  frame({ heading: e.alpha, tiltX: e.beta, tiltY: e.gamma });
+});`,
+  caveats:['电机、扬声器、磁吸充电都会污染读数','必须做硬铁/软铁校准（拿设备画 8 字）','室内钢筋结构会扭曲地磁，朝向会偏'],
+  sites:['wrist','head','waist']
+},
+{
+  id:'baro', type:'sensor', short:'气压计', name:'气压计', en:'BAROMETRIC PRESSURE',
+  dom:'高度', cats:['env','motion'], ref:'BMP390 / LPS22HH',
+  one:'大气压换算高度，可测爬楼、楼层变化，甚至胸廓起伏带来的极微弱呼吸压力波。',
+  specs:[['量程','300–1200 hPa'],['分辨率','0.06 hPa（≈0.5 m）'],['采样率','1–25 Hz'],['功耗','0.05 mW']],
+  frame:{t:4096,pa:1013.25,alt:42.3,dAlt:0.4},
+  api:'无浏览器原生接口，需 BLE / Serial 桥接',
+  code:`// 标准大气近似：气压 → 高度
+const alt = 44330 * (1 - Math.pow(p / 1013.25, 0.1903));
+
+// 呼吸引起的压力波动只有 ±0.02 hPa 量级，要过采样 + 带通`,
+  caveats:['天气变化会让绝对高度漂移数米','必须做温度补偿','测呼吸要贴紧胸腹，且只能取相对变化'],
+  sites:['chest','wrist']
+},
+{
+  id:'ppg', type:'sensor', short:'PPG', name:'PPG 光电容积脉搏波', en:'PHOTOPLETHYSMOGRAPHY',
+  dom:'心血管', cats:['cardio'], ref:'MAX30102 / MAX86150',
+  one:'LED 照进皮肤，光电二极管读反射光强；血容随心搏变化，光强于是也周期性变化。',
+  specs:[['波长','525 / 660 / 940 nm'],['采样率','25–100 Hz'],['输出','HR / SpO₂ / HRV / PI'],['功耗','5–20 mW（LED 为大头）']],
+  frame:{t:8192,raw:18234,hr:72,spo2:98,hrv:42.1,pi:0.63},
+  api:'getUserMedia + Canvas 像素采样（仅脉搏趋势）',
+  code:`const stream = await navigator.mediaDevices.getUserMedia({
+  video: { facingMode: 'user' }
+});
+video.srcObject = stream;
+
+// 每帧取画面中心 20×20 像素的平均红色通道
+const r = data[i];          // 0–255
+buffer.push(r / 255);       // 之后去趋势 + 峰值检测`,
+  caveats:['运动伪迹幅度常大于心搏本身','肤色、纹身、指甲油都会改变光路','按压力度过大会直接阻断血流','单波长测不了血氧，别在产品页乱写'],
+  sites:['wrist','finger','ear']
+},
+{
+  id:'ecg', type:'sensor', short:'ECG', name:'ECG 心电', en:'ELECTROCARDIOGRAM',
+  dom:'心血管', cats:['cardio'], ref:'ADS1292R / MAX30003',
+  one:'记录两个电极间的电位差，反映心房/心室除极 —— 比 PPG 更可靠的节律与 HRV 来源。',
+  specs:[['导联','单导 / 3 导'],['带宽','0.05–40 Hz'],['采样率','250–500 Hz'],['分辨率','24 bit'],['功耗','1–5 mW']],
+  frame:{t:1000,mv:0.42,lead:'I',hr:68,rr:0.88},
+  api:'无原生接口，需 BLE 心电带或自建 AFE + Web Bluetooth',
+  code:`ch.addEventListener('characteristicvaluechanged', (e) => {
+  const dv = e.target.value;
+  for (let i = 0; i + 2 < dv.byteLength; i += 3) {
+    let raw = (dv.getUint8(i) << 16)
+            | (dv.getUint8(i + 1) << 8)
+            |  dv.getUint8(i + 2);
+    raw = (raw << 8) >> 8;        // 符号扩展成 24 bit
+    frames.push(raw / 4096);      // LSB → mV
+  }
+});`,
+  caveats:['接触阻抗随出汗、体毛变化，前端必须高输入阻抗','基线漂移与 50 Hz 工频要分别高通/陷波','湿电极信号好但不适合长期佩戴','不是医疗器械就不要宣称能筛查房颤'],
+  sites:['chest','wrist']
+},
+{
+  id:'emg', type:'sensor', short:'sEMG', name:'sEMG 表面肌电', en:'SURFACE ELECTROMYOGRAPHY',
+  dom:'神经 / 肌电', cats:['neuro'], ref:'ADS1298 / MyoWare 2.0',
+  one:'贴在前臂或小腿，读肌肉动作电位；包络对应用力，通道间的时序模式可以分类手势。',
+  specs:[['带宽','20–500 Hz'],['采样率','≥ 1000 Hz'],['幅度','0.1–1 mV'],['通道','1–8'],['功耗','3–15 mW']],
+  frame:{t:1200,rms:0.084,env:[0.03,0.12,0.09,0.21],gesture:'pinch',conf:0.86},
+  api:'无原生接口，需 Myo 类臂环 + Web Bluetooth',
+  code:`// 手势识别的最小特征：滑动窗 RMS + 过零率
+function features(x) {
+  const rms = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
+  const zc = x.slice(1).filter((v, i) => (v > 0) !== (x[i] > 0)).length;
+  return { rms, zc };
+}`,
+  caveats:['电极位移会直接改变增益','相邻肌肉串扰（cross-talk）很难完全消除','个体差异大，必须现场做 30 秒标定','汗水让阻抗缓慢漂移，需要自适应基线'],
+  sites:['upperArm','thigh']
+},
+{
+  id:'eda', type:'sensor', short:'EDA', name:'EDA / GSR 皮肤电', en:'ELECTRODERMAL ACTIVITY',
+  dom:'皮肤', cats:['skin'], ref:'ADS1115 + 分压 / GSR 模块',
+  one:'给皮肤加微弱恒压测电导。出汗由交感神经驱动，电导上升 → 压力/唤醒的常用代理指标。',
+  specs:[['量程','0–100 µS'],['采样率','4–32 Hz'],['激励','< 1 V 恒压'],['功耗','1–3 mW']],
+  frame:{t:600,us:4.82,scr:0.07,raw:3120},
+  api:'无原生接口，需 BLE 皮肤电手环',
+  code:`// 电导 = 1/电阻；用已知参考电阻分压
+const us = 1e6 / (Rref * (4095 / adc - 1));   // µS
+
+// 特征分两层：tonic（基线）+ phasic（SCR 峰值）`,
+  caveats:['情绪 ≠ 压力，别做单因推断','温度与出汗会让基线漂移，只能看相对变化','电极干湿状态影响巨大','生理响应延迟 1–3 秒，不适合做即时交互'],
+  sites:['wrist','finger','palm']
+},
+{
+  id:'temp', type:'sensor', short:'皮温', name:'皮肤温度', en:'SKIN TEMPERATURE',
+  dom:'皮肤', cats:['skin'], ref:'MAX30205 / MLX90632',
+  one:'NTC 热敏或红外热电堆读体表温度趋势；核心体温要换更稳定的位置（耳道、腋下）。',
+  specs:[['量程','25–45 ℃'],['精度','±0.1 ℃'],['采样率','1–4 Hz'],['功耗','0.1–1 mW']],
+  frame:{t:800,c:33.42,amb:24.1,valid:true},
+  api:'无原生接口，需 BLE 体温贴',
+  code:`// 红外热电堆：物体温度 ≈ 环境温度 + 电压换算
+const tObj = tAmb + (v - vAmb) / sensitivity;   // 需按手册做黑体标定`,
+  caveats:['环境温度与气流影响很大','出汗蒸发会明显拉低读数','腕温不能代表核心体温','测排卵/发热需要长期个人基线'],
+  sites:['wrist','ear','chest']
+},
+{
+  id:'eeg', type:'sensor', short:'EEG', name:'EEG 脑电', en:'ELECTROENCEPHALOGRAM',
+  dom:'神经 / 肌电', cats:['neuro'], ref:'ADS1299 / 专用 AFE',
+  one:'头皮电极记录 0.5–45 Hz 脑电电位；消费级多为 1–8 通道，做注意力、睡眠分期、SSVEP。',
+  specs:[['带宽','0.5–45 Hz'],['采样率','250–500 Hz'],['分辨率','24 bit'],['噪声','< 1 µVrms'],['功耗','5–30 mW']],
+  frame:{t:512,uv:-12.4,ch:2,band:'alpha',power:18.6},
+  api:'无原生接口，需 BLE 脑电头带',
+  code:`// 频带功率（简化）：对 4 秒窗做 FFT，取 alpha 8–13 Hz 的能量
+const alpha = spectrum.slice(bin(8), bin(13)).reduce((a, b) => a + b, 0);
+const total = spectrum.reduce((a, b) => a + b, 0);
+const ratio = alpha / total;`,
+  caveats:['干电极阻抗高，运动伪迹能完全淹没信号','眼电、肌电串扰往往比脑电本身大','消费级「注意力指数」多为厂商私有算法','必须做 50/60 Hz 陷波与漂移校正'],
+  sites:['head']
+},
+{
+  id:'eog', type:'sensor', short:'EOG', name:'EOG 眼电', en:'ELECTROOCULOGRAPHY',
+  dom:'神经 / 肌电', cats:['neuro'], ref:'干电极 ×2–4',
+  one:'眼球转动改变角膜—视网膜偶极子，眼周电极能读水平/垂直眼动与眨眼。',
+  specs:[['带宽','0–10 Hz'],['采样率','50–200 Hz'],['幅度','50–500 µV'],['功耗','1–3 mW']],
+  frame:{t:1500,h:1.2,v:-0.4,blink:false,saccade:0.3},
+  api:'无原生接口；前置摄像头 + 眼动模型可近似',
+  code:`// 眨眼检测：垂直通道上的短时高幅脉冲
+const blink = Math.abs(v) > thresh && (t - lastBlink) > 200;  // ms`,
+  caveats:['与 EEG 频带重叠，需要空间分离','眼周皮肤薄，电极要小、要软','光照变化会影响角膜电位','视频眼动更准但功耗与体积都更大'],
+  sites:['eyes']
+},
+{
+  id:'resp', type:'sensor', short:'呼吸', name:'呼吸（胸带 / 阻抗 / 雷达）', en:'RESPIRATION SENSING',
+  dom:'心血管', cats:['cardio'], ref:'RIP 胸带 / 60 GHz 雷达',
+  one:'胸廓形变、胸腔阻抗或毫米波雷达，都能提取呼吸率与呼吸模式。',
+  specs:[['呼吸率','6–40 次/分'],['带宽','0.1–1 Hz'],['采样率','10–50 Hz'],['功耗','1–10 mW']],
+  frame:{t:3000,phase:'in',rate:14.2,depth:0.42},
+  api:'无原生接口',
+  code:`// 呼吸相位：胸带信号带通（0.1–0.5 Hz）后取符号
+const ph = bandpass(sig) > 0 ? 'in' : 'out';`,
+  caveats:['与心搏的机械振动串扰','体位改变会改变胸廓运动幅度','雷达要处理多径与静止物体反射','睡眠呼吸暂停需要专业判读，不能靠消费设备下结论'],
+  sites:['chest','waist']
+},
+{
+  id:'mic', type:'sensor', short:'麦克风', name:'麦克风 / 骨传导拾音', en:'ACOUSTIC SENSING',
+  dom:'环境', cats:['env'], ref:'SPU0414 / 骨导加速度计',
+  one:'气导麦拾取声音，骨导传感器拾取颅骨振动；可做语音、呼吸音、吞咽与咳嗽检测。',
+  specs:[['采样率','16–48 kHz'],['灵敏度','−38 dBV/Pa'],['带宽','20–8000 Hz'],['功耗','0.5–3 mW']],
+  frame:{t:2200,dbfs:-32.4,rms:0.021,band:'speech',vad:true},
+  api:'getUserMedia + Web Audio AnalyserNode',
+  code:`const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+const ac = new AudioContext();
+const analyser = ac.createAnalyser();
+ac.createMediaStreamSource(stream).connect(analyser);
+
+analyser.fftSize = 1024;
+analyser.getByteFrequencyData(freq);   // 0–255 × 512 bins`,
+  caveats:['风噪与衣物摩擦在可穿戴上是常态','骨导频响不平，必须做均衡','语音即身份，隐私等级最高','端侧 VAD 能省掉 90% 的带宽与功耗'],
+  sites:['neck','ear','chest']
+},
+{
+  id:'press', type:'sensor', short:'足压', name:'足底压力 / FSR', en:'PLANTAR PRESSURE',
+  dom:'运动', cats:['motion'], ref:'FSR 402 / 电容阵列',
+  one:'压阻或电容式压力传感，测足底分区载荷与步态相位；鞋垫形态可做 4–16 个测点。',
+  specs:[['量程','0–1000 kPa'],['分辨率','8–16 bit'],['采样率','50–200 Hz'],['功耗','1–5 mW']],
+  frame:{t:4000,heel:82.4,mid:12.1,toe:46.7,phase:'stance'},
+  api:'无原生接口，需 BLE 压力鞋垫',
+  code:`// 步态相位：总载荷阈值 + 前后分区比值
+const phase = total > 0.6 * bodyWeight ? 'stance' : 'swing';`,
+  caveats:['压阻材料有迟滞与蠕变，久用会漂','每个测点都要单独标定','鞋型、鞋垫厚度都会改变载荷分布','出汗会改变电容式读数'],
+  sites:['foot']
+},
+{
+  id:'tof', type:'sensor', short:'ToF', name:'ToF / 光学接近', en:'TIME-OF-FLIGHT',
+  dom:'环境', cats:['env'], ref:'VL53L5CX / VL53L1X',
+  one:'发射 VCSEL 红外脉冲，测反射飞行时间；可做手势、佩戴检测与避障。',
+  specs:[['量程','2 cm–4 m'],['视场','25–63°'],['采样率','15–60 Hz'],['功耗','5–20 mW']],
+  frame:{t:5000,z:[0.32,0.35,0.41],zone:'center',presence:true},
+  api:'无原生接口',
+  code:`// 8×8 深度图 → 手势：追踪最近区域的质心位移
+const centroid = zones.reduce((a, z, i) => a + i * (z < 0.5), 0);`,
+  caveats:['黑色、镜面材质反射率差，测距会跳','强环境光会抬高底噪','多路径反射产生假距离','窗口脏污直接衰减信号'],
+  sites:['wrist','head']
+},
+{
+  id:'sweat', type:'sensor', short:'汗液', name:'汗液 / 湿度传感', en:'SWEAT & HYDRATION',
+  dom:'皮肤', cats:['skin'], ref:'SHT40 + 电化学电极',
+  one:'湿度加电化学电极，估汗量、电解质浓度与水合状态；属于典型的「慢变量」传感。',
+  specs:[['湿度','0–100 %RH'],['响应','1–10 s'],['采样率','0.1–1 Hz'],['功耗','0.1–1 mW']],
+  frame:{t:6000,rh:86.2,na:42,k:3.1,flow:0.8},
+  api:'无原生接口',
+  code:`// 汗量 ≈ 湿度上升速率 × 腔体体积
+const rate = (rh - rh0) / dt;   // %RH/s
+
+// 电解质浓度需要离子选择性电极，且要定期标定`,
+  caveats:['汗液累积会污染读数，需要微流控刷新','皮肤密封不良会混入环境湿度','电解质电极需要定期标定','个体出汗差异极大，绝对值不可比'],
+  sites:['finger','wrist','chest']
+},
+{
+  id:'gnss', type:'sensor', short:'GNSS', name:'GNSS 定位', en:'GLOBAL NAVIGATION',
+  dom:'环境 / 位置', cats:['env'], ref:'u-blox M10 / ATGM336H',
+  one:'多星座定位，给轨迹、配速与户外安全；精度够用，但它是可穿戴里的功耗大户。',
+  specs:[['精度','3–5 m（民用）'],['更新率','1–10 Hz'],['冷启动','≈30 s'],['功耗','20–100 mW']],
+  frame:{t:7000,lat:22.3012,lon:114.1723,acc:4.2,speed:1.4},
+  api:'Geolocation API',
+  code:`navigator.geolocation.watchPosition((p) => {
+  frame({
+    lat: p.coords.latitude, lon: p.coords.longitude,
+    acc: p.coords.accuracy, speed: p.coords.speed
+  });
+}, console.warn, { enableHighAccuracy: true, maximumAge: 1000 });`,
+  caveats:['城市峡谷与室内基本无解','功耗远高于 IMU，通常做占空比采样','盲区靠 IMU 航位推算补，但会漂','位置可反推住址，属高敏数据'],
+  sites:['wrist']
+},
+{
+  id:'cap', type:'sensor', short:'电容触摸', name:'电容触摸 / 接近', en:'CAPACITIVE SENSING',
+  dom:'皮肤', cats:['skin'], ref:'MPR121 / AT42QT1010',
+  one:'测电极自电容变化，做触摸、滑条、佩戴检测与防水按键。',
+  specs:[['通道','1–12'],['采样率','50–200 Hz'],['接近距离','0–10 cm'],['功耗','0.05–0.5 mW']],
+  frame:{t:8000,ch:3,delta:142,touch:true,prox:false},
+  api:'Pointer / Touch Events（屏幕内）；外壳需自建电容前端',
+  code:`el.addEventListener('pointerdown', (e) => {
+  frame({
+    x: e.clientX, y: e.clientY,
+    pressure: e.pressure, type: e.pointerType
+  });
+});`,
+  caveats:['水滴会被误判为触摸','手套与厚外壳会衰减灵敏度','电机与无线发射干扰基线','必须做自适应基线跟踪（漂移补偿）'],
+  sites:['wrist','finger']
+},
+
+/* ---------------- 执行器 ---------------- */
+{
+  id:'erm', type:'actuator', short:'ERM', name:'ERM 偏心转子马达', en:'ECCENTRIC ROTATING MASS',
+  dom:'触觉反馈', cats:['haptic'], ref:'PWM + MOSFET / 集成驱动',
+  one:'最简单的振动执行器：直流马达带偏心质量，占空比控制强度。',
+  specs:[['电压','1.8–3.3 V'],['起振','10–50 ms'],['频率','20–200 Hz（随电压漂移）'],['功耗','30–100 mW 峰值']],
+  frame:{t:9000,duty:0.65,ms:120,pattern:'notify'},
+  api:'navigator.vibrate(pattern)',
+  code:`if ('vibrate' in navigator) {
+  navigator.vibrate([80, 60, 80]);   // 震 80 ms / 停 60 ms / 震 80 ms
+}`,
+  caveats:['频率与振幅耦合，做不了精细纹理','起停延迟 10–50 ms，节奏会「糊」','安静场景下噪音很明显','长期振动会让结构件松动'],
+  sites:['wrist','waist','chest','finger']
+},
+{
+  id:'lra', type:'actuator', short:'LRA', name:'LRA 线性马达', en:'LINEAR RESONANT ACTUATOR',
+  dom:'触觉反馈', cats:['haptic'], ref:'DRV2605L + LRA',
+  one:'在谐振点往复运动，起停快、频率稳，是「点击感」与纹理触觉的主力。',
+  specs:[['谐振','150–235 Hz（常见 175）'],['起振','5 ms'],['驱动','DRV2605L 闭环'],['功耗','40–150 mW']],
+  frame:{t:9500,freq:175,amp:0.7,ms:40,effect:'click'},
+  api:'navigator.vibrate（开关式）；精细波形需驱动 IC',
+  code:`// 浏览器只暴露开关式振动；真正的纹理要靠波形库
+navigator.vibrate(35);            // 一次「点击」
+navigator.vibrate([20, 40, 20]);  // 双击`,
+  caveats:['必须做谐振跟踪，否则效率骤降','驱动 IC 与马达阻抗要匹配','封装要留机械余量，否则手感发闷','高频纹理经指甲/骨骼传导才明显'],
+  sites:['wrist','finger','waist']
+},
+{
+  id:'piezo', type:'actuator', short:'压电触觉', name:'压电触觉 / 超声阵列', en:'PIEZO HAPTIC / ULTRASOUND',
+  dom:'触觉反馈', cats:['haptic'], ref:'压电陶瓷 / 40 kHz 阵列',
+  one:'压电陶瓷高频振动，可做薄型局部触感；也可用 40 kHz 超声阵列做「空中触觉」。',
+  specs:[['频率','200–400 Hz / 40 kHz'],['位移','1–10 µm'],['驱动','±60–200 V 升压'],['功耗','0.1–2 W']],
+  frame:{t:10000,freq:320,amp:0.4,mode:'texture',hv:true},
+  api:'无原生接口（高端触控板为私有实现）',
+  code:`// 超声阵列：靠相位差把焦点「画」在空中
+const phase = Array.from({ length: 256 }, (_, i) => focalPhase(i, x, y, z));`,
+  caveats:['高压驱动，安规与 EMI 都要处理','薄型封装工艺门槛高','空中触觉的有效距离只有几厘米','成本远高于 LRA'],
+  sites:['finger','palm','wrist']
+},
+{
+  id:'electrotac', type:'actuator', short:'电触觉', name:'电触觉阵列', en:'ELECTROTACTILE ARRAY',
+  dom:'触觉反馈', cats:['haptic'], ref:'恒流源 + 多路复用阵列',
+  one:'微量电流通过皮肤，直接在神经末梢上「画」出空间触感，可做纹理、字母与方向提示。',
+  specs:[['电流','0.1–1 mA 恒流'],['载波','50–500 Hz'],['阵列','4–64 电极'],['功耗','10–100 mW']],
+  frame:{t:10500,ch:[0,1,0,0,1,1,0,0],ma:0.35,freq:180},
+  api:'无原生接口',
+  code:`// 脉宽 × 频率决定「强度感」，阵列位置决定「形状」
+setChannel(i, { ma: 0.35, hz: 180, duty: 0.3 });`,
+  caveats:['皮肤阻抗非线性，强度感知个体差异大','超过安全电流会刺痛甚至灼伤','电极极化与汗液导致漂移','需要按 IEC 60601 做限流与漏电流保护'],
+  sites:['finger','palm','wrist']
+},
+{
+  id:'ems', type:'actuator', short:'EMS', name:'EMS / TENS 电刺激', en:'NEUROMUSCULAR STIMULATION',
+  dom:'触觉反馈', cats:['haptic'], ref:'恒流刺激前端',
+  one:'用中低频脉冲刺激肌肉或镇痛，也是康复外骨骼与「动作提示」的常用输出。',
+  specs:[['频率','20–100 Hz'],['电流','1–50 mA 恒流'],['脉宽','100–500 µs'],['功耗','50–300 mW']],
+  frame:{t:11000,hz:35,ma:8,us:250,ch:2,mode:'tens'},
+  api:'无原生接口（属受监管的医疗功能）',
+  code:`// 典型处方参数（仅示意，不可自行用于人体）
+const p = { hz: 35, width_us: 250, ma: 8, ramp_s: 2 };`,
+  caveats:['心脏起搏器、癫痫等人群有禁忌','必须限流并做漏电流保护','长时间刺激会导致肌肉疲劳','医疗宣称需要注册与临床证据'],
+  sites:['thigh','upperArm','waist']
+},
+{
+  id:'peltier', type:'actuator', short:'Peltier', name:'Peltier 冷热片', en:'THERMOELECTRIC ACTUATOR',
+  dom:'触觉反馈', cats:['haptic'], ref:'TEC1-12706 / 微型 TEC',
+  one:'半导体制冷片，通电后一面冷一面热；可做冷热触觉、情绪暗示与冷敷。',
+  specs:[['ΔT','最大 ≈60 K'],['功率','1–10 W'],['响应','1–5 s'],['驱动','H 桥 + PWM']],
+  frame:{t:12000,c:18.5,w:3.2,ms:800,dir:'cool'},
+  api:'无原生接口',
+  code:`// 温度闭环：NTC 采样 → PID → H 桥占空比
+const duty = pid(target - measured);`,
+  caveats:['功耗与散热是硬约束','冷面会凝露，必须密封','直接接触有低温烫伤/冻伤风险','热感传导慢，不适合快速节奏反馈'],
+  sites:['wrist','neck','palm']
+},
+{
+  id:'bone', type:'actuator', short:'骨传导', name:'骨传导扬声器', en:'BONE CONDUCTION',
+  dom:'触觉反馈', cats:['haptic'], ref:'压电骨导单元 + 功放',
+  one:'振动经颅骨直达耳蜗，不堵耳道；适合助听、运动，以及需要保持环境感知的场景。',
+  specs:[['频响','200 Hz–20 kHz'],['灵敏度','80–100 dB'],['功耗','10–100 mW']],
+  frame:{t:12500,db:62,hz:[420,1800,6400],ms:300},
+  api:'Web Audio API（经系统输出到骨导单元）',
+  code:`const ctx = new AudioContext();
+const osc = ctx.createOscillator();
+osc.frequency.value = 440;
+osc.connect(ctx.destination);
+osc.start();`,
+  caveats:['低频响应差，语音清晰度要靠 EQ','夹紧力决定耦合效率与舒适度','漏音小，但安静环境仍可察觉','长期大音量仍有听力风险'],
+  sites:['ear','head']
+},
+{
+  id:'pump', type:'actuator', short:'微泵', name:'微泵 / 药物递送', en:'MICROFLUIDIC DELIVERY',
+  dom:'触觉反馈', cats:['haptic'], ref:'压电微泵 / 微针阵列',
+  one:'按 µL 级剂量递送药物或采集汗液，是闭环给药系统里的执行端。',
+  specs:[['流量','1–100 µL/min'],['精度','±5%'],['驱动','压电 100–200 Vpp'],['功耗','10–100 mW 脉冲']],
+  frame:{t:13000,ul:12.5,rate:2.0,dose_id:'d-04',ok:true},
+  api:'无原生接口（医疗器械链路）',
+  code:`// 闭环给药：CGM 血糖 → 控制器 → 泵剂量
+if (glucose > hi && lastDose + 300 > now) deliver(units(0.5));`,
+  caveats:['堵塞与气泡是最常见失效','生物相容性与灭菌是前提','剂量错误后果严重，需要双冗余','法规门槛最高的一类执行器'],
+  sites:['waist','upperArm']
+},
+{
+  id:'pneumatic', type:'actuator', short:'气动', name:'气动软体执行器', en:'PNEUMATIC SOFT ACTUATOR',
+  dom:'触觉反馈', cats:['haptic'], ref:'微型气泵 + 电磁阀 + 气囊',
+  one:'微型气泵加气囊/人工肌肉，为力反馈手套与软体外骨骼提供柔顺的挤压与支撑。',
+  specs:[['压力','0–200 kPa'],['响应','0.1–1 s'],['流量','0.5–3 L/min'],['功耗','0.5–3 W']],
+  frame:{t:13500,kpa:85,ms:600,cell:[0.6,0.3,0.1],mode:'grip'},
+  api:'无原生接口',
+  code:`// 气压闭环：目标压力 → 进气/排气阀 → 压力传感器
+setValves(pressure < target
+  ? { in: 1, out: 0 }
+  : { in: 0, out: 1 });`,
+  caveats:['泵的体积、噪音与功耗都大','管路漏气与响应迟滞','穿戴结构要避免局部压迫','阀的数量决定可控自由度'],
+  sites:['finger','palm','upperArm']
+},
+{
+  id:'microled', type:'actuator', short:'micro-LED', name:'micro-LED / 微型显示', en:'MICRO DISPLAY',
+  dom:'触觉反馈', cats:['haptic'], ref:'micro-LED / micro-OLED',
+  one:'近眼 micro-LED 或设备上的状态灯，把信息以光的形式送回给用户。',
+  specs:[['亮度','1000–5000 nits'],['像素','0.5–5 µm'],['刷新','60–120 Hz'],['功耗','10–500 mW']],
+  frame:{t:14000,nits:1200,hue:168,ms:250,mode:'hint'},
+  api:'Canvas / WebGL / CSS（屏幕端）；近眼显示需专用驱动',
+  code:`// 用一个颜色编码「心率区间」——最便宜的状态反馈
+ctx.fillStyle = hr > 120 ? '#ff7a93' : '#4ff0c0';
+ctx.fillRect(0, 0, w, h);`,
+  caveats:['近眼显示要处理辐辏—调节冲突','重量与散热直接决定能不能戴住','强光下对比度不足','高频闪烁有光敏癫痫风险'],
+  sites:['head','wrist']
+}
+];
+
+const REGIONS = [
+  {id:'head', short:'头', name:'头部 / 前额', en:'FOREHEAD & SCALP', x:160, y:26,
+   hint:'最「贵」也最「吵」的位置：脑电信号只有几十微伏，而眼动、咀嚼、走路都能产生更大的电位。',
+   items:[['脑电 EEG','250–500 Hz · µV'],['近红外脑功能 fNIRS','10 Hz · 相对 Hb'],['头部角速度','100 Hz · dps'],['前额皮温','1–4 Hz · ℃']],
+   sensors:['eeg','temp','imu'], actuators:['microled','bone'],
+   tip:'前额比头顶好戴，但眼电串扰更强。EEG 电极每移动 1 cm，通道语义就变，必须固定几何。'},
+  {id:'eyes', short:'眼', name:'眼部 / 眼周', en:'PERIORBITAL', x:176, y:66,
+   hint:'眼动是最快的自主行为之一，延迟低、语义强，非常适合做「意图」通道。',
+   items:[['水平/垂直眼电','100 Hz · µV'],['眨眼频率','~60 Hz · 次/分'],['注视时长','60 Hz · ms'],['扫视速度','60 Hz · °/s']],
+   sensors:['eog','tof'], actuators:['microled'],
+   tip:'干电极贴眼周容易脱落；视频眼动更稳，但摄像头功耗与隐私成本高。做实验优先考虑红外眼动仪。'},
+  {id:'ear', short:'耳', name:'耳部 / 耳道', en:'EAR CANAL', x:124, y:68,
+   hint:'耳道血流稳定、受运动影响小，是被低估的「黄金位点」；还能顺便测核心体温。',
+   items:[['耳内 PPG','25–50 Hz · bpm / SpO₂'],['核心体温','1 Hz · ℃'],['头部运动','100 Hz · g'],['耳道湿度','0.5 Hz · %RH']],
+   sensors:['ppg','temp','imu'], actuators:['bone','lra'],
+   tip:'耳道尺寸个体差异大，必须配多种耳塞；耳内 PPG 的运动伪迹比腕部低一个量级，适合做长时间心率。'},
+  {id:'neck', short:'颈', name:'颈部 / 喉部', en:'NECK & THROAT', x:160, y:100,
+   hint:'喉部振动、颈部姿态、呼吸音都在这里；麦克风离声源近，信噪比好。',
+   items:[['语音 / 喉振','16 kHz · dBFS'],['吞咽事件','50 Hz · 次/分'],['颈部倾角','100 Hz · °'],['呼吸音','16 kHz · —']],
+   sensors:['mic','imu'], actuators:['bone','pneumatic'],
+   tip:'颈戴设备最大的敌人是「不舒服」：压强超过 30 kPa 就会明显不适，结构设计比算法更决定成败。'},
+  {id:'chest', short:'胸', name:'胸部 / 胸骨', en:'STERNUM', x:160, y:152,
+   hint:'心电与呼吸的最佳位置：电极间距大、胸廓运动幅度大，信号干净。',
+   items:[['心电 ECG','250–500 Hz · mV'],['呼吸容积','10–50 Hz · L/s'],['体动','100 Hz · g'],['心音','4 kHz · —'],['胸壁皮温','1–4 Hz · ℃']],
+   sensors:['ecg','resp','imu','temp','mic'], actuators:['erm','pneumatic'],
+   tip:'胸带式设备依从性差（用户戴两天就摘），做长期研究要考虑贴片式或衣物集成。'},
+  {id:'upperArm', short:'臂', name:'上臂 / 前臂', en:'UPPER ARM', x:98, y:168,
+   hint:'肌电的主战场。前臂 8 通道能分出 5–8 种手势，是「肌肉即接口」的经典位置。',
+   items:[['表面肌电','≥1 kHz · µV'],['肱动脉 PPG','25–100 Hz · bpm'],['皮温','1–4 Hz · ℃'],['手臂姿态','100 Hz · g']],
+   sensors:['emg','ppg','temp','imu'], actuators:['ems','pneumatic','pump'],
+   tip:'电极要沿肌纤维方向、避开肌腱；臂环的松紧会让信号在几分钟内漂移，务必做在线归一化。'},
+  {id:'wrist', short:'腕', name:'腕部', en:'WRIST', x:76, y:274,
+   hint:'消费级可穿戴的主战场：空间够、血流稳定、动作幅度大，但也是运动伪迹最重的地方。',
+   items:[['心率 / 血氧','25–100 Hz · bpm / %'],['皮电 EDA','4–32 Hz · µS'],['皮温','1–4 Hz · ℃'],['三轴加速度','100 Hz · g'],['朝向 / 高度','1–25 Hz · ° / m'],['触摸 / 佩戴检测','100 Hz · 计数']],
+   sensors:['ppg','eda','temp','imu','mag','baro','cap'], actuators:['lra','erm','peltier','electrotac','microled'],
+   tip:'腕表松紧决定 PPG 成败：能塞进一根手指的松紧最稳。太松漏光，太紧阻断血流，两种都会让心率乱跳。'},
+  {id:'finger', short:'指', name:'手指 / 指尖', en:'FINGERTIP', x:74, y:302,
+   hint:'毛细血管最密集，PPG 信噪比最好；触觉输出也在这里最敏感。',
+   items:[['指端 PPG','25–100 Hz · bpm'],['汗液 / 水合','0.1–1 Hz · µL/min'],['指尖压力','100 Hz · kPa'],['触摸 / 接近','100 Hz · 计数']],
+   sensors:['ppg','sweat','press','cap'], actuators:['electrotac','lra','piezo'],
+   tip:'指尖触觉的空间分辨率最高（可分辨 1–2 mm 的点阵），做「读字」类触觉显示优先选指腹。'},
+  {id:'waist', short:'腰', name:'腰部 / 骶部', en:'LUMBAR', x:160, y:240,
+   hint:'躯干姿态的参考点。一个腰部 IMU 就能估骨盆倾角，是坐姿与步态分析的默认位置。',
+   items:[['骨盆倾角','100 Hz · °'],['腹式呼吸','10–50 Hz · 次/分'],['坐姿压力','50 Hz · kPa'],['步态相位','100 Hz · 状态']],
+   sensors:['imu','resp','press'], actuators:['erm','peltier','pump'],
+   tip:'腰部是「慢反馈」的好位置：振动提醒不打断任务，冷热反馈可以做得非常隐蔽。'},
+  {id:'thigh', short:'腿', name:'大腿', en:'THIGH', x:138, y:336,
+   hint:'大腿肌群大、信号强，适合做步态分期、坐姿监测与康复外骨骼的意图识别。',
+   items:[['股四头肌电','≥1 kHz · µV'],['坐压分布','50 Hz · kPa'],['皮温','1–4 Hz · ℃'],['腿部角速度','100 Hz · dps']],
+   sensors:['emg','press','temp','imu'], actuators:['ems','pneumatic','lra'],
+   tip:'大腿电极容易被裤子摩擦带动；织物电极（textile electrode）是长期佩戴的可行路线。'},
+  {id:'knee', short:'膝', name:'膝关节', en:'KNEE', x:134, y:382,
+   hint:'关节角度是外骨骼与康复评定的核心变量；两个 IMU 就能做角度解算。',
+   items:[['关节屈伸角','100 Hz · °'],['角速度','100 Hz · dps'],['着地冲击','200 Hz · g']],
+   sensors:['imu','mag'], actuators:['ems','pneumatic','lra'],
+   tip:'两个 IMU 分别贴大腿与小腿，用重力向量夹角算角度，比弯曲传感器耐用得多。'},
+  {id:'foot', short:'足', name:'足底 / 足背', en:'PLANTAR / DORSAL', x:128, y:480,
+   hint:'步态分析的黄金位置：压力分布、着地时序、步频都能从这里拿到。',
+   items:[['足底压力分布','100–200 Hz · kPa'],['步态相位','100 Hz · 状态'],['足部加速度','100 Hz · g'],['步频','— · spm']],
+   sensors:['press','imu','sweat'], actuators:['lra','ems'],
+   tip:'鞋垫要标定才有可比性：同一双鞋、同一双袜子、同一个系带松紧，否则数据没法跨天比较。'}
+];
+
+const RECIPES = [
+  {title:'让听障人士「感觉」到节奏', sub:'audio → beat → vibration',
+   flow:[
+     {label:'INPUT', title:'麦克风阵列', desc:'16 kHz，10 ms 一帧', cls:'hw'},
+     {label:'FEATURE', title:'起音 + 谱通量', desc:'检测拍点与音高'},
+     {label:'MAP', title:'拍点 → 振动包', desc:'40 ms 脉冲，音高映射位置', cls:''},
+     {label:'OUTPUT', title:'LRA 阵列', desc:'腕 + 指，175 Hz', cls:'out'},
+     {label:'BODY', title:'皮肤 / 骨骼', desc:'节拍被「听见」'}
+   ],
+   challenge:'嘈杂环境里节拍检测会漂移，振动太密又会触觉疲劳。稳妥做法是骨传导 + 振动双通道：低频给振动，旋律给骨导。'},
+  {title:'久坐与坐姿纠正', sub:'IMU + pressure → haptic nudge',
+   flow:[
+     {label:'INPUT', title:'腰部 IMU + 坐垫压力', desc:'骨盆倾角 + 左右载荷', cls:'hw'},
+     {label:'FEATURE', title:'倾角 / 载荷比 / 静止时长', desc:'10 秒滑动窗', cls:''},
+     {label:'DECIDE', title:'个体基线 + 阈值', desc:'区分「后仰放松」与「塌腰」', cls:''},
+     {label:'OUTPUT', title:'LRA 短脉冲', desc:'只在驼背超过 60 s 时提醒', cls:'out'}
+   ],
+   challenge:'误报比漏报更伤体验。先用一周数据建立个人基线，再开提醒；否则用户第一天就会关掉它。'},
+  {title:'肌电手势控制 AR', sub:'sEMG + IMU → gesture → confirm',
+   flow:[
+     {label:'INPUT', title:'前臂 sEMG ×8 + IMU', desc:'1 kHz，沿肌纤维贴', cls:'hw'},
+     {label:'FEATURE', title:'RMS 包络 + 过零率 + 姿态', desc:'200 ms 窗，50% 重叠', cls:''},
+     {label:'DECIDE', title:'轻量分类器（5–8 类）', desc:'30 秒现场标定', cls:''},
+     {label:'OUTPUT', title:'振动确认 + 近眼高亮', desc:'LRA 35 ms「点击」', cls:'out'}
+   ],
+   challenge:'个体差异与电极位移让模型天天变。比识别率更重要的是「确认反馈」：用户必须马上知道系统收到了。'},
+  {title:'生理自适应的音乐与空间', sub:'HRV + EDA → arousal → ambience',
+   flow:[
+     {label:'INPUT', title:'PPG + EDA + 皮温', desc:'腕部，连续 24 h', cls:'hw'},
+     {label:'FEATURE', title:'RMSSD / SCR 峰值 / 温度斜率', desc:'5 分钟滚动窗', cls:''},
+     {label:'DECIDE', title:'唤醒度估计（不是情绪分类）', desc:'只用相对个人基线的偏移', cls:''},
+     {label:'OUTPUT', title:'曲目切换 + 冷/热触觉', desc:'Peltier，缓慢变化', cls:'out'}
+   ],
+   challenge:'情绪 ≠ 生理。别做「检测到你不开心」的断言，要给用户看得见的开关、解释和退出按钮。'}
+];
+
+/* ============================================================
+   0. 基础工具
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const nf = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2800);
+}
+
+function hlJSON(obj) {
+  let s = esc(JSON.stringify(obj, null, 2));
+  s = s.replace(/"([^"]+)":/g, '<span class="k">"$1"</span>:');
+  s = s.replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>');
+  s = s.replace(/: (-?\d+(?:\.\d+)?)/g, ': <span class="n">$1</span>');
+  s = s.replace(/: (true|false|null)/g, ': <span class="n">$1</span>');
+  return s;
+}
+
+/* ============================================================
+   1. 导航 / 入场动画
+   ============================================================ */
+function initNav() {
+  const links = $$('.navlink');
+  const sections = ['chain', 'map', 'dict', 'lab', 'recipe', 'notes']
+    .map((id) => document.getElementById(id)).filter(Boolean);
+
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach((s) => spy.observe(s));
+
+  const rev = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); rev.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  $$('.reveal').forEach((el) => rev.observe(el));
+}
+
+/* ============================================================
+   2. Hero 波形
+   ============================================================ */
+function initHero() {
+  const cv = $('#heroWave');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  let w = 1, h = 1, t = 0, raf = 0, running = true;
+
+  function size() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect();
+    w = Math.max(1, r.width); h = Math.max(1, r.height);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw() {
+    if (!running) return;
+    t += 0.014;
+    ctx.clearRect(0, 0, w, h);
+    const rows = 4;
+    for (let k = 0; k < rows; k++) {
+      const baseY = h * (0.34 + k * 0.13);
+      const amp = Math.min(h * 0.05, 44) * (1 + k * 0.18);
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const p = x / w;
+        const env = Math.sin(p * Math.PI);
+        const y = baseY
+          + Math.sin(p * Math.PI * 2 * (2.2 + k * 0.6) + t * (1.1 + k * 0.35)) * amp * env
+          + Math.sin(p * Math.PI * 2 * 17 + t * 2.6) * amp * 0.10 * env;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = k === 0 ? 'rgba(79,240,192,.5)' : 'rgba(120,165,225,.11)';
+      ctx.lineWidth = k === 0 ? 1.5 : 1;
+      ctx.stroke();
+    }
+    raf = requestAnimationFrame(draw);
+  }
+
+  size();
+  window.addEventListener('resize', size);
+  draw();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { running = false; cancelAnimationFrame(raf); }
+    else if (!running) { running = true; draw(); }
+  });
+}
+
+/* ============================================================
+   3. 人体位点
+   ============================================================ */
+function initMap() {
+  const g = $('#hotspots');
+  REGIONS.forEach((r) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    node.setAttribute('class', 'hotspot');
+    node.setAttribute('role', 'button');
+    node.setAttribute('aria-label', r.name);
+    node.dataset.id = r.id;
+    node.innerHTML = `
+      <circle class="ring" cx="${r.x}" cy="${r.y}" r="8"></circle>
+      <circle class="dot" cx="${r.x}" cy="${r.y}" r="12"></circle>
+      <text x="${r.x}" y="${r.y + 3}" text-anchor="middle">${r.short}</text>`;
+    node.addEventListener('click', () => selectRegion(r.id));
+    g.appendChild(node);
+  });
+  selectRegion('wrist');
+}
+
+function chipHTML(id, isAct) {
+  const h = HW.find((x) => x.id === id);
+  if (!h) return '';
+  return `<button class="chip ${isAct ? 'act' : ''}" data-hw="${id}">${h.short}</button>`;
+}
+
+function selectRegion(id) {
+  const r = REGIONS.find((x) => x.id === id);
+  if (!r) return;
+  $$('.hotspot').forEach((h) => h.classList.toggle('active', h.dataset.id === id));
+
+  const detail = $('#mapDetail');
+  detail.innerHTML = `
+    <h3>${r.name}</h3>
+    <div class="en">${r.en}</div>
+    <p class="hint">${r.hint}</p>
+    <div class="lbl">能读到什么 · READABLE</div>
+    <table class="mtable">
+      ${r.items.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+    </table>
+    <div class="lbl">可布置的器件 · PLACEABLE</div>
+    <div class="chips">
+      ${r.sensors.map((s) => chipHTML(s, false)).join('')}
+      ${r.actuators.map((a) => chipHTML(a, true)).join('')}
+    </div>
+    <div class="tipbox"><b>设计提示</b> ${r.tip}</div>`;
+
+  $$('#mapDetail .chip').forEach((c) => {
+    c.addEventListener('click', () => openSheet(c.dataset.hw));
+  });
+}
+
+/* ============================================================
+   4. 硬件字典 + 详情抽屉
+   ============================================================ */
+let currentFilter = 'all';
+
+function cardHTML(h) {
+  const badge = h.type === 'sensor'
+    ? '<span class="badge sensor">SENSOR</span>'
+    : '<span class="badge actuator">ACTUATOR</span>';
+  const rate = (h.specs.find((s) => s[0].indexOf('采样') === 0) || h.specs[0])[1];
+  return `<button class="card" data-id="${h.id}" aria-label="查看 ${h.name}">
+    <div class="card-top">${badge}<span class="badge dom">${h.dom}</span></div>
+    <div class="card-name">${h.name}</div>
+    <div class="card-en">${h.en}</div>
+    <div class="card-one">${h.one}</div>
+    <div class="card-foot">
+      <span class="card-specs">${rate}</span>
+      <span class="card-link">规格 →</span>
+    </div>
+  </button>`;
+}
+
+function renderCards() {
+  const list = HW.filter((h) => currentFilter === 'all'
+    || h.type === currentFilter
+    || (h.cats || []).includes(currentFilter));
+  $('#cards').innerHTML = list.map(cardHTML).join('');
+  $('#dictCount').textContent = `${list.length} / ${HW.length} 个器件`;
+  $$('#cards .card').forEach((c) => c.addEventListener('click', () => openSheet(c.dataset.id)));
+}
+
+function initDict() {
+  renderCards();
+  $$('#filters .filter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentFilter = btn.dataset.filter;
+      $$('#filters .filter').forEach((b) => b.classList.toggle('on', b === btn));
+      renderCards();
+    });
+  });
+}
+
+function openSheet(id) {
+  const h = HW.find((x) => x.id === id);
+  if (!h) return;
+
+  const typeBadge = h.type === 'sensor'
+    ? '<span class="badge sensor">SENSOR · 输入</span>'
+    : '<span class="badge actuator">ACTUATOR · 输出</span>';
+  $('#sheetBadges').innerHTML = `${typeBadge}<span class="badge dom">${h.dom}</span>`;
+  $('#sheetTitle').textContent = h.name;
+  $('#sheetEn').textContent = `${h.en}   ·   ${h.ref}`;
+
+  const siteChips = h.sites.map((sid) => {
+    const r = REGIONS.find((x) => x.id === sid);
+    return r ? `<button class="chip" data-site="${r.id}">${r.name}</button>` : '';
+  }).join('');
+
+  $('#sheetBody').innerHTML = `
+    <p style="margin:0;font-size:13.5px;color:#aebdd2;line-height:1.75">${h.one}</p>
+
+    <div class="sheet-sec">
+      <div class="lbl">关键规格 / SPEC</div>
+      <table class="kvtable">
+        ${h.specs.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+      </table>
+    </div>
+
+    <div class="sheet-sec">
+      <div class="lbl">${h.type === 'sensor' ? '数据帧 / DATA FRAME' : '驱动帧 / DRIVE FRAME'}</div>
+      <div class="code">
+        <div class="code-head"><span class="dots"><i></i><i></i><i></i></span>JSON · 一帧
+          <button class="copy" data-copy="sheetFrame">COPY</button></div>
+        <pre id="sheetFrame" class="mono">${hlJSON(h.frame)}</pre>
+      </div>
+    </div>
+
+    <div class="sheet-sec">
+      <div class="lbl">怎么调 / INTERFACE</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8fdcc6;margin-bottom:9px;line-height:1.7">${esc(h.api)}</div>
+      <div class="code">
+        <div class="code-head"><span class="dots"><i></i><i></i><i></i></span>JS · 调用片段
+          <button class="copy" data-copy="sheetCode">COPY</button></div>
+        <pre id="sheetCode">${esc(h.code)}</pre>
+      </div>
+    </div>
+
+    <div class="sheet-sec">
+      <div class="lbl">工程坑 / GOTCHAS</div>
+      <ul class="caveats">${h.caveats.map((c) => `<li>${c}</li>`).join('')}</ul>
+    </div>
+
+    <div class="sheet-sec">
+      <div class="lbl">典型位点 / BODY SITES</div>
+      <div class="chips">${siteChips}</div>
+    </div>
+
+    <p class="sheet-note">规格为常见量级，选型时以具体芯片手册为准。代码片段用于教学演示，省略了错误处理与权限回退。</p>`;
+
+  $$('#sheetBody .chip[data-site]').forEach((c) => {
+    c.addEventListener('click', () => {
+      closeSheet();
+      setTimeout(() => {
+        selectRegion(c.dataset.site);
+        $('#map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 240);
+    });
+  });
+
+  const sheet = $('#sheet');
+  sheet.classList.add('open');
+  sheet.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  $('.sheet-inner').scrollTop = 0;
+}
+
+function closeSheet() {
+  const sheet = $('#sheet');
+  sheet.classList.remove('open');
+  sheet.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) closeSheet();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheet();
+});
+
+/* 复制 */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.copy');
+  if (!btn) return;
+  const target = document.getElementById(btn.dataset.copy);
+  if (!target) return;
+  const text = target.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('已复制到剪贴板'))
+      .catch(() => toast('复制失败，请手动选中'));
+  } else {
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    const sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(range);
+    toast('已选中，请按 ⌘/Ctrl + C');
+  }
+});
+
+/* ============================================================
+   5. 迷你示波器
+   ============================================================ */
+class Trace {
+  constructor(canvas, opt) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.n = opt.n || 240;
+    this.yMin = opt.yMin;
+    this.yMax = opt.yMax;
+    this.series = opt.series.map((s) => Object.assign({ width: 1.6 }, s, { data: new Float32Array(this.n) }));
+    this.w = 10; this.h = 10; this.empty = true; this.filled = 0;
+    this._resize();
+    if (window.ResizeObserver) {
+      this.ro = new ResizeObserver(() => { this._resize(); this.draw(); });
+      this.ro.observe(canvas);
+    }
+  }
+  _resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.cv.clientWidth || 400;
+    const h = this.cv.clientHeight || 160;
+    this.w = w; this.h = h;
+    this.cv.width = Math.round(w * dpr);
+    this.cv.height = Math.round(h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  push(values) {
+    this.empty = false;
+    this.filled = Math.min(this.n, this.filled + 1);
+    this.series.forEach((s, i) => {
+      const d = s.data;
+      d.copyWithin(0, 1);
+      d[d.length - 1] = Number.isFinite(values[i]) ? values[i] : 0;
+    });
+    this.draw();
+  }
+  clear() {
+    this.empty = true;
+    this.filled = 0;
+    this.series.forEach((s) => s.data.fill(0));
+    this.draw();
+  }
+  draw() {
+    const ctx = this.ctx, w = this.w, h = this.h;
+    if (w < 2 || h < 2) return;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(140,170,210,.10)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const y = (h * i) / 4;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    const span = this.yMax - this.yMin || 1;
+    const mapY = (v) => h - ((clamp(v, this.yMin, this.yMax) - this.yMin) / span) * h;
+
+    if (this.empty) return;
+
+    this.series.forEach((s) => {
+      const step = w / (s.data.length - 1);
+      const start = s.data.length - this.filled;
+      ctx.beginPath();
+      for (let i = start; i < s.data.length; i++) {
+        const x = i * step, y = mapY(s.data[i]);
+        if (i === start) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.save();
+      ctx.setLineDash(s.dash || []);
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width;
+      ctx.stroke();
+      ctx.globalAlpha = 0.12;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+}
+
+/* ============================================================
+   6. 实时台 A：IMU
+   ============================================================ */
+const IMU = {
+  on: false, sim: true, real: false, raf: 0, t0: 0,
+  lastPush: 0, lastUI: 0, waitTimer: null,
+  ax: 0, ay: 0, az: 1, gx: 0, gy: 0, gz: 0, beta: 0, gamma: 0,
+  peaks: []
+};
+let imuTrace = null;
+
+function updateImuSrc() {
+  const b = $('#imuSrc');
+  if (!b) return;
+  const real = IMU.on && !IMU.sim && IMU.real;
+  b.textContent = !IMU.on ? 'IDLE 未采样' : (real ? 'LIVE 真实传感器' : 'SIM 合成信号');
+  b.className = 'src-badge mono ' + (IMU.on ? (real ? 'real' : 'sim') : '');
+}
+
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if (!a || typeof a.x !== 'number') return;
+  IMU.real = true;
+  if (IMU.waitTimer) { clearTimeout(IMU.waitTimer); IMU.waitTimer = null; }
+  IMU.ax = a.x / 9.81; IMU.ay = a.y / 9.81; IMU.az = a.z / 9.81;
+  const r = e.rotationRate || {};
+  IMU.gx = r.alpha || 0; IMU.gy = r.beta || 0; IMU.gz = r.gamma || 0;
+  updateImuSrc();
+}
+
+function onOrient(e) {
+  IMU.beta = e.beta || 0;
+  IMU.gamma = e.gamma || 0;
+}
+
+function simImu(t) {
+  const noise = () => (Math.random() - 0.5) * 0.05;
+  const ph = 2 * Math.PI * 1.85 * t;
+  IMU.ax = 0.20 * Math.sin(ph + 1.1) + 0.05 * Math.sin(ph * 2.2) + noise();
+  IMU.ay = 0.10 * Math.sin(ph * 0.55 + 0.4) + noise();
+  IMU.az = 1 + 0.30 * Math.sin(ph) + 0.08 * Math.sin(ph * 2.4) + noise();
+  IMU.gx = 12 * Math.sin(ph * 0.5);
+  IMU.gy = 6 * Math.cos(ph * 0.7);
+  IMU.gz = 4 * Math.sin(ph * 0.9);
+  IMU.beta = 6 * Math.sin(ph * 0.4);
+  IMU.gamma = 4 * Math.cos(ph * 0.5);
+}
+
+function imuLoop(now) {
+  if (!IMU.on) return;
+  const t = (now - IMU.t0) / 1000;
+  if (IMU.sim) simImu(t);
+  if (now - IMU.lastPush > 32) {
+    IMU.lastPush = now;
+    const mag = Math.hypot(IMU.ax, IMU.ay, IMU.az);
+    imuTrace.push([IMU.ax, IMU.ay, IMU.az, mag - 1]);
+    updateImuReadouts(mag, now);
+  }
+  IMU.raf = requestAnimationFrame(imuLoop);
+}
+
+function updateImuReadouts(mag, now) {
+  IMU.peaks.push(mag);
+  if (IMU.peaks.length > 300) IMU.peaks.shift();
+
+  if (now - IMU.lastUI < 180) return;
+  IMU.lastUI = now;
+
+  const arr = IMU.peaks;
+  let sum = 0, max = 0;
+  for (const v of arr) { const d = v - 1; sum += d * d; if (d > max) max = d; }
+  const rms = Math.sqrt(sum / Math.max(1, arr.length));
+
+  // 自相关估步频（比峰值计数稳，能避开谐波造成的重复计数）
+  let cadence = 0;
+  if (arr.length > 80 && rms > 0.012) {
+    const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+    const x = arr.map((v) => v - mean);
+    const dt = 0.032;
+    let best = 0, bestLag = 0;
+    for (let lag = 11; lag <= 44; lag++) {
+      let s = 0;
+      for (let i = 0; i + lag < x.length; i++) s += x[i] * x[i + lag];
+      if (s > best) { best = s; bestLag = lag; }
+    }
+    if (bestLag > 0) cadence = Math.round(60 / (bestLag * dt));
+  }
+
+  $('#imuCad').innerHTML = `${cadence}<em>spm</em>`;
+  $('#imuRms').innerHTML = `${nf(rms, 3)}<em>g</em>`;
+  $('#imuPeak').innerHTML = `${nf(max, 2)}<em>g</em>`;
+  $('#imuTilt').textContent = `${nf(IMU.beta, 0)}° / ${nf(IMU.gamma, 0)}°`;
+}
+
+async function imuStart() {
+  if (IMU.on) return;
+  IMU.on = true;
+  IMU.sim = $('#imuSim').checked;
+  IMU.t0 = performance.now();
+  IMU.lastPush = 0; IMU.lastUI = 0; IMU.peaks = [];
+  imuTrace.clear();
+  if (IMU.sim) {
+    // 预填一屏历史，避免演示时左边空一半
+    for (let k = 280; k >= 1; k--) {
+      simImu(-k * 0.032);
+      const mag = Math.hypot(IMU.ax, IMU.ay, IMU.az);
+      imuTrace.push([IMU.ax, IMU.ay, IMU.az, mag - 1]);
+      IMU.peaks.push(mag);
+    }
+    IMU.lastPush = performance.now();
+  }
+  updateImuSrc();
+
+  if (!IMU.sim) {
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== 'granted') throw new Error('denied');
+      }
+      window.addEventListener('devicemotion', onMotion, { passive: true });
+      window.addEventListener('deviceorientation', onOrient, true);
+      IMU.waitTimer = setTimeout(() => {
+        if (IMU.on && !IMU.real && !IMU.sim) {
+          toast('未收到运动数据（桌面端常见），已切到合成信号');
+          IMU.sim = true;
+          $('#imuSim').checked = true;
+          updateImuSrc();
+        }
+      }, 2400);
+    } catch (err) {
+      toast('未获得传感器权限，改用合成信号');
+      IMU.sim = true;
+      $('#imuSim').checked = true;
+      updateImuSrc();
+    }
+  }
+  IMU.raf = requestAnimationFrame(imuLoop);
+}
+
+function imuStop() {
+  IMU.on = false;
+  if (IMU.raf) cancelAnimationFrame(IMU.raf);
+  if (IMU.waitTimer) { clearTimeout(IMU.waitTimer); IMU.waitTimer = null; }
+  window.removeEventListener('devicemotion', onMotion);
+  window.removeEventListener('deviceorientation', onOrient);
+  updateImuSrc();
+}
+
+/* ============================================================
+   7. 实时台 B：相机 PPG
+   ============================================================ */
+const PPG = {
+  on: false, sim: true, raf: 0, t0: 0, stream: null,
+  hp: [], rawBuf: [], armed: false, peakV: 0, peakT: 0,
+  lastBeat: 0, intervals: [], bpm: 0, bpmDisp: 0, pi: 0, q: 0,
+  simHr: 72, lastUI: 0, lastSample: 0
+};
+let ppgTrace = null;
+let ppgOff = null;
+
+function ppgWave(t, hr) {
+  const T = 60 / hr;
+  const p = (t % T) / T;
+  const g = (m, s) => Math.exp(-0.5 * Math.pow((p - m) / s, 2));
+  // 基线 1.0，交流分量约为直流的 3%（接近真实灌注指数）
+  return 1
+    + 0.030 * (g(0.18, 0.075) + g(0.44, 0.13) * 0.45 + g(0.63, 0.15) * 0.2)
+    - 0.012
+    + (Math.random() - 0.5) * 0.0008;
+}
+
+function ppgSampleCamera() {
+  const v = $('#ppgVideo');
+  if (!v || !v.videoWidth) return null;
+  if (!ppgOff) { ppgOff = document.createElement('canvas'); ppgOff.width = 80; ppgOff.height = 60; }
+  const c = ppgOff.getContext('2d', { willReadFrequently: true });
+  c.drawImage(v, 0, 0, 80, 60);
+  const d = c.getImageData(24, 14, 32, 32).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += d[i];
+  return sum / (d.length / 4) / 255;
+}
+
+function ppgProcess(raw, now, qualityHint) {
+  PPG.rawBuf.push(raw);
+  if (PPG.rawBuf.length > 90) PPG.rawBuf.shift();
+
+  const mean = PPG.rawBuf.reduce((a, b) => a + b, 0) / PPG.rawBuf.length;
+  const hi = Math.max(...PPG.rawBuf), lo = Math.min(...PPG.rawBuf);
+  const range = Math.max(0.015, hi - lo);
+  // 真实皮肤 PI 通常 0.5%–20%，超过 20% 基本是伪迹/假信号，这里直接夹到 0.2
+  PPG.pi = mean > 0.01 ? clamp((hi - lo) / mean, 0, 0.2) : 0;
+
+  PPG.hp.push(raw);
+  if (PPG.hp.length > 18) PPG.hp.shift();
+  const f = (raw - mean) / range;
+
+  ppgTrace.push([clamp(f * 1.22, -0.95, 0.95)]);
+
+  if (f > 0.18) {
+    if (!PPG.armed) { PPG.armed = true; PPG.peakV = f; PPG.peakT = now; }
+    else if (f > PPG.peakV) { PPG.peakV = f; PPG.peakT = now; }
+  } else if (PPG.armed && f < 0.08) {
+    if (PPG.lastBeat && PPG.peakT - PPG.lastBeat > 320 && PPG.peakT - PPG.lastBeat < 1600) {
+      PPG.intervals.push(PPG.peakT - PPG.lastBeat);
+      if (PPG.intervals.length > 7) PPG.intervals.shift();
+      const sorted = PPG.intervals.slice().sort((a, b) => a - b);
+      const med = sorted[Math.floor(sorted.length / 2)];
+      PPG.bpm = 60000 / med;
+    }
+    PPG.lastBeat = PPG.peakT;
+    PPG.armed = false;
+  }
+
+  if (PPG.intervals.length >= 3) {
+    const avg = PPG.intervals.reduce((a, b) => a + b, 0) / PPG.intervals.length;
+    const dev = Math.sqrt(PPG.intervals.reduce((a, b) => a + (b - avg) * (b - avg), 0) / PPG.intervals.length);
+    PPG.q = clamp(1 - (dev / avg) * 3, 0, 1) * qualityHint;
+  } else {
+    PPG.q = 0;
+  }
+}
+
+function ppgUI() {
+  const bpm = PPG.bpm > 20 && PPG.bpm < 220 ? PPG.bpm : 0;
+  PPG.bpmDisp = PPG.bpmDisp ? PPG.bpmDisp * 0.82 + bpm * 0.18 : bpm;
+  $('#ppgBpm').textContent = bpm ? Math.round(PPG.bpmDisp) : '—';
+  $('#ppgPI').textContent = PPG.pi > 0 ? nf(clamp(PPG.pi, 0, 0.2) * 100, 1) + '%' : '—';
+  $('#ppgQ').textContent = PPG.q > 0 ? Math.round(PPG.q * 100) + '%' : '—';
+}
+
+function ppgLoop(now) {
+  if (!PPG.on) return;
+  const t = (now - PPG.t0) / 1000;
+  if (PPG.sim) {
+    PPG.simHr = 71 + 5 * Math.sin(t * 0.09);
+    ppgProcess(ppgWave(t, PPG.simHr), now, 1);
+  } else if (now - PPG.lastSample > 32) {
+    PPG.lastSample = now;
+    const v = ppgSampleCamera();
+    if (v !== null) ppgProcess(v, now, 0.85);
+  }
+  if (now - PPG.lastUI > 220) { PPG.lastUI = now; ppgUI(); }
+  PPG.raf = requestAnimationFrame(ppgLoop);
+}
+
+function updatePpgSrc() {
+  const b = $('#ppgSrc');
+  if (!b) return;
+  const real = PPG.on && !PPG.sim;
+  b.textContent = !PPG.on ? 'SIM 合成信号' : (real ? 'LIVE 摄像头' : 'SIM 合成波形');
+  b.className = 'src-badge mono ' + (real ? 'real' : 'sim');
+}
+
+async function ppgCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('当前环境不支持摄像头，使用合成波形');
+    return false;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
+    });
+    PPG.stream = stream;
+    const v = $('#ppgVideo');
+    v.srcObject = stream;
+    await v.play();
+    $('#ppgPh').style.display = 'none';
+    $('#ppgVideoWrap').classList.add('live');
+    return true;
+  } catch (err) {
+    toast('相机不可用或权限被拒，继续使用合成波形');
+    return false;
+  }
+}
+
+async function ppgStart() {
+  if (PPG.on) return;
+  PPG.on = true;
+  PPG.t0 = performance.now();
+  PPG.hp = []; PPG.rawBuf = []; PPG.intervals = []; PPG.lastBeat = 0;
+  PPG.bpm = 0; PPG.bpmDisp = 0; PPG.q = 0; PPG.pi = 0; PPG.lastUI = 0; PPG.lastSample = 0;
+  ppgTrace.clear();
+
+  const wantSim = $('#ppgSim').checked;
+  if (!wantSim) {
+    const ok = await ppgCamera();
+    if (!ok) { PPG.sim = true; $('#ppgSim').checked = true; }
+    else PPG.sim = false;
+  } else PPG.sim = true;
+
+  updatePpgSrc();
+  PPG.raf = requestAnimationFrame(ppgLoop);
+}
+
+function ppgStop() {
+  PPG.on = false;
+  if (PPG.raf) cancelAnimationFrame(PPG.raf);
+  if (PPG.stream) {
+    PPG.stream.getTracks().forEach((t) => t.stop());
+    PPG.stream = null;
+  }
+  const v = $('#ppgVideo');
+  if (v) { v.srcObject = null; v.pause(); }
+  $('#ppgPh').style.display = '';
+  $('#ppgVideoWrap').classList.remove('live');
+  updatePpgSrc();
+}
+
+/* ============================================================
+   8. 实时台 C：麦克风
+   ============================================================ */
+const MIC = { on: false, ac: null, an: null, freq: null, time: null, stream: null, raf: 0, frames: 0, fps: 60, fpsT: 0, lastUI: 0, peakHold: 0, lastRms: 0, lastDb: -100, lastHz: 0, peakIndex: 0 };
+const MIC_BARS = 32;
+
+function initMicBars() {
+  const box = $('#micBars');
+  if (!box) return;
+  for (let i = 0; i < MIC_BARS; i++) {
+    const b = document.createElement('i');
+    b.style.height = '2px';
+    box.appendChild(b);
+  }
+}
+
+function micLoop(now) {
+  if (!MIC.on) return;
+  MIC.an.getByteFrequencyData(MIC.freq);
+  MIC.an.getByteTimeDomainData(MIC.time);
+
+  let sum = 0;
+  for (let i = 0; i < MIC.time.length; i++) {
+    const x = (MIC.time[i] - 128) / 128;
+    sum += x * x;
+  }
+  const rms = Math.sqrt(sum / MIC.time.length);
+  const db = 20 * Math.log10(Math.max(rms, 1e-5));
+  MIC.peakHold = Math.max(MIC.peakHold * 0.94, rms);
+
+  const bars = $('#micBars').children;
+  let maxBin = 0, maxV = 0;
+  for (let i = 0; i < bars.length; i++) {
+    const idx = Math.min(MIC.freq.length - 1, Math.round(Math.pow(2, (i * 9) / (bars.length - 1))));
+    const v = MIC.freq[idx];
+    bars[i].style.height = (2 + (v / 255) * 100) + '%';
+    if (v > maxV) { maxV = v; maxBin = idx; }
+  }
+
+  MIC.frames++;
+  if (now - MIC.fpsT > 1000) {
+    MIC.fps = Math.round((MIC.frames * 1000) / (now - MIC.fpsT));
+    MIC.frames = 0; MIC.fpsT = now;
+  }
+
+  if (now - MIC.lastUI > 120) {
+    MIC.lastUI = now;
+    $('#micDb').textContent = nf(db, 1);
+    $('#micPeak').textContent = `峰值 ${nf(20 * Math.log10(Math.max(MIC.peakHold, 1e-5)), 1)} dBFS`;
+    const hz = (maxBin * (MIC.ac ? MIC.ac.sampleRate : 48000)) / MIC.an.fftSize;
+    MIC.lastRms = +rms.toFixed(4);
+    MIC.lastDb = +db.toFixed(1);
+    MIC.lastHz = Math.round(hz);
+    $('#micBand').textContent = hz < 1000 ? Math.round(hz) + ' Hz' : nf(hz / 1000, 1) + ' kHz';
+    $('#micFps').innerHTML = `${MIC.fps || 60}<em>fps</em>`;
+  }
+  MIC.raf = requestAnimationFrame(micLoop);
+}
+
+async function micStart() {
+  if (MIC.on) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('当前环境不支持麦克风采集'); return;
+  }
+  try {
+    MIC.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+    const AC = window.AudioContext || window.webkitAudioContext;
+    MIC.ac = new AC();
+    if (MIC.ac.state === 'suspended') await MIC.ac.resume();
+    MIC.an = MIC.ac.createAnalyser();
+    MIC.an.fftSize = 1024;
+    MIC.an.smoothingTimeConstant = 0.72;
+    MIC.ac.createMediaStreamSource(MIC.stream).connect(MIC.an);
+    MIC.freq = new Uint8Array(MIC.an.frequencyBinCount);
+    MIC.time = new Uint8Array(MIC.an.fftSize);
+    MIC.on = true; MIC.frames = 0; MIC.fpsT = performance.now();
+    $('#micSrc').textContent = 'LIVE 麦克风';
+    $('#micSrc').className = 'src-badge real mono';
+    MIC.raf = requestAnimationFrame(micLoop);
+  } catch (err) {
+    toast('麦克风不可用或权限被拒');
+  }
+}
+
+function micStop() {
+  MIC.on = false;
+  if (MIC.raf) cancelAnimationFrame(MIC.raf);
+  if (MIC.stream) { MIC.stream.getTracks().forEach((t) => t.stop()); MIC.stream = null; }
+  if (MIC.ac) { MIC.ac.close(); MIC.ac = null; }
+  $$('#micBars i').forEach((b) => (b.style.height = '2px'));
+  $('#micSrc').textContent = 'NO INPUT';
+  $('#micSrc').className = 'src-badge mono';
+  $('#micDb').textContent = '—';
+  $('#micBand').textContent = '—';
+  $('#micPeak').textContent = '峰值 —';
+}
+
+/* ============================================================
+   9. 实时台 D：压感 / 振动
+   ============================================================ */
+const PAD = { drawing: false, trail: [], frame: null };
+
+function initPad() {
+  const pad = $('#pad');
+  const cv = $('#padCanvas');
+  const ctx = cv.getContext('2d');
+
+  function size() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = pad.clientWidth, h = pad.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw() {
+    const w = pad.clientWidth, h = pad.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    PAD.trail.forEach((p, i) => {
+      const age = (performance.now() - p.t) / 2600;
+      const a = clamp(1 - age, 0, 1);
+      const r = 4 + p.pressure * 22;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(79,240,192,${0.10 * a})`;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(79,240,192,${0.55 * a})`;
+      ctx.stroke();
+    });
+  }
+
+  function pos(e) {
+    const r = pad.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function handle(e) {
+    const p = pos(e);
+    const pressure = typeof e.pressure === 'number' && e.pressure > 0 ? e.pressure : (e.pointerType === 'mouse' ? (e.buttons ? 0.5 : 0) : 1);
+    PAD.trail.push({ x: p.x, y: p.y, pressure, t: performance.now() });
+    if (PAD.trail.length > 90) PAD.trail.shift();
+    PAD.frame = { t: Math.round(performance.now()), x: Math.round(p.x), y: Math.round(p.y), pressure: +pressure.toFixed(2), type: e.pointerType || 'touch' };
+    $('#padP').textContent = pressure.toFixed(2);
+    $('#padXY').textContent = `${Math.round(p.x)} / ${Math.round(p.y)}`;
+    $('#padForce').textContent = `pressure ${pressure.toFixed(2)} · ${e.pointerType || 'touch'}`;
+    $('#padSrc').textContent = 'POINTER · 输入中';
+    $('#padSrc').className = 'src-badge real mono';
+    $('#padPh').style.display = 'none';
+    draw();
+  }
+
+  pad.addEventListener('pointerdown', (e) => {
+    PAD.drawing = true;
+    if (pad.setPointerCapture) { try { pad.setPointerCapture(e.pointerId); } catch (err) {} }
+    handle(e);
+  });
+  pad.addEventListener('pointermove', (e) => { if (PAD.drawing) handle(e); });
+  pad.addEventListener('pointerleave', () => { PAD.drawing = false; });
+  pad.addEventListener('pointerup', () => { PAD.drawing = false; });
+  pad.addEventListener('pointercancel', () => { PAD.drawing = false; });
+
+  if (window.ResizeObserver) new ResizeObserver(() => { size(); draw(); }).observe(pad);
+  size();
+
+  const note = $('#vibNote');
+  if ('vibrate' in navigator) {
+    note.innerHTML = '<b>本设备支持振动。</b>点击按钮会真的调用马达；浏览器只能给「开/关 + 时长」，做不了精细波形。';
+  } else {
+    note.innerHTML = '<b>本设备 / 浏览器不支持振动 API。</b>iOS Safari 目前不开放 <span class="mono">navigator.vibrate</span>；Android Chrome 可用。';
+  }
+
+  $$('.vib-row button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!('vibrate' in navigator)) { toast('此浏览器不支持振动 API，可换 Android Chrome 试试'); return; }
+      const key = btn.dataset.vib;
+      const map = { '60': 60, double: [50, 60, 50], heart: [40, 90, 70, 240, 40, 90, 70], morse: [80, 40, 80, 40, 80, 160, 140, 40, 140, 40, 140] };
+      navigator.vibrate(map[key] || 60);
+      toast('已发送振动指令：' + btn.textContent.trim());
+    });
+  });
+}
+
+/* ============================================================
+   10. 数据帧观察器
+   ============================================================ */
+const FRAME_GETTERS = {
+  imu: () => IMU.on ? {
+    t: +(performance.now() / 1000).toFixed(3),
+    ax: +IMU.ax.toFixed(3), ay: +IMU.ay.toFixed(3), az: +IMU.az.toFixed(3),
+    gx: +IMU.gx.toFixed(1), gy: +IMU.gy.toFixed(1), gz: +IMU.gz.toFixed(1),
+    mag: +Math.hypot(IMU.ax, IMU.ay, IMU.az).toFixed(2),
+    src: IMU.sim ? 'sim' : 'live'
+  } : null,
+  ppg: () => PPG.on ? {
+    t: +(performance.now() / 1000).toFixed(3),
+    raw: +(PPG.rawBuf[PPG.rawBuf.length - 1] || 0).toFixed(3),
+    hr: PPG.bpm ? +PPG.bpm.toFixed(1) : null,
+    pi: +PPG.pi.toFixed(3),
+    q: +PPG.q.toFixed(2),
+    src: PPG.sim ? 'sim' : 'camera'
+  } : null,
+  mic: () => MIC.on ? {
+    t: +(performance.now() / 1000).toFixed(3),
+    dbfs: +MIC.lastDb,
+    rms: +MIC.lastRms,
+    peakHz: MIC.lastHz,
+    src: 'live'
+  } : null,
+  pad: () => PAD.frame ? Object.assign({}, PAD.frame, { src: 'pointer' }) : null
+};
+
+const FRAME_IDS = { imu: 'frameImu', ppg: 'framePpg', mic: 'frameMic', pad: 'framePad' };
+
+const IDLE_HINT = {
+  imu: '// 等待采样…\n// 点「开始采样」，或把手机戴在身上打开真机传感器',
+  ppg: '// 等待采样…\n// 点「打开相机」；没有权限时会自动切到合成波形',
+  mic: '// 等待采样…\n// 点「开启麦克风」，说话 / 吹气 / 拍手，看 32 条谱线怎么变',
+  pad: '// 等待按压…\n// 在左侧触控板上按住并滑动，右侧会记录 pressure / x / y'
+};
+
+function initFrameTicker() {
+  setInterval(() => {
+    const panel = $('.panel.on');
+    if (!panel) return;
+    const key = panel.id.replace('panel-', '');
+    const pre = document.getElementById(FRAME_IDS[key]);
+    if (!pre) return;
+    const data = FRAME_GETTERS[key] ? FRAME_GETTERS[key]() : null;
+    pre.textContent = data ? JSON.stringify(data, null, 2) : (IDLE_HINT[key] || '// 等待采样…');
+  }, 220);
+}
+
+/* ============================================================
+   11. 设计配方
+   ============================================================ */
+function initRecipes() {
+  const box = $('#recipes');
+  box.innerHTML = RECIPES.map((r, i) => `
+    <div class="recipe ${i === 0 ? 'open' : ''}">
+      <div class="recipe-head">
+        <span class="rnum">R${i + 1}</span>
+        <h4>${r.title}</h4>
+        <span class="sub mono">${r.sub}</span>
+        <span class="plus">+</span>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-inner">
+          <div class="flow">
+            ${r.flow.map((f) => `
+              <div class="flow-step ${f.cls || ''}">
+                <span class="fl">${f.label}</span>
+                <div class="ft">${f.title}</div>
+                <div class="fd">${f.desc}</div>
+              </div>`).join('')}
+          </div>
+          <div class="challenge"><b>最容易翻车的地方：</b>${r.challenge}</div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  $$('.recipe-head').forEach((head) => {
+    head.addEventListener('click', () => head.parentElement.classList.toggle('open'));
+  });
+}
+
+/* ============================================================
+   12. 标签页 & 初始化
+   ============================================================ */
+function initTabs() {
+  $$('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      $$('.tab').forEach((t) => t.classList.toggle('on', t === tab));
+      $$('.panel').forEach((p) => p.classList.toggle('on', p.id === 'panel-' + tab.dataset.panel));
+      requestAnimationFrame(() => {
+        if (tab.dataset.panel === 'imu') imuTrace.draw();
+        if (tab.dataset.panel === 'ppg') ppgTrace.draw();
+      });
+    });
+  });
+}
+
+function initLabButtons() {
+  $('#imuStart').addEventListener('click', imuStart);
+  $('#imuStop').addEventListener('click', imuStop);
+  $('#imuSim').addEventListener('change', () => {
+    if (!IMU.on) { IMU.sim = $('#imuSim').checked; return; }
+    imuStop(); imuStart();
+  });
+
+  $('#ppgStart').addEventListener('click', () => { $('#ppgSim').checked = false; ppgStart(); });
+  $('#ppgStop').addEventListener('click', ppgStop);
+  $('#ppgSim').addEventListener('change', () => {
+    if (!PPG.on) { PPG.sim = $('#ppgSim').checked; return; }
+    ppgStop(); ppgStart();
+  });
+
+  $('#micStart').addEventListener('click', micStart);
+  $('#micStop').addEventListener('click', micStop);
+}
+
+function init() {
+  initNav();
+  initHero();
+  initMap();
+  initDict();
+  initMicBars();
+  initPad();
+  initRecipes();
+  initTabs();
+  initLabButtons();
+  initFrameTicker();
+
+  imuTrace = new Trace($('#imuChart'), {
+    n: 280, yMin: -1.8, yMax: 1.8,
+    series: [{ color: '#4ff0c0' }, { color: '#5cc8ff' }, { color: '#a78bfa' }, { color: '#ffb469', width: 1.1, dash: [4, 4] }]
+  });
+  ppgTrace = new Trace($('#ppgChart'), {
+    n: 240, yMin: -1, yMax: 1,
+    series: [{ color: '#4ff0c0', width: 1.8 }]
+  });
+
+  updateImuSrc();
+  updatePpgSrc();
+}
+
+init();
+
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
